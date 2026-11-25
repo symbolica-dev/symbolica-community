@@ -5,6 +5,15 @@ description: Use when writing or reviewing Python code that constructs, rewrites
 
 # Writing Python with Symbolica
 
+Keep a Symbolica calculation in Symbolica from input to result. For example,
+pattern rewrites belong on `Expression`, truncated expansions on `Series`,
+and polynomial algorithms on `Polynomial`. If a familiar SymPy method name
+is missing, look up the operation on the corresponding Symbolica type in
+`core.pyi` beside this guide. A round trip through SymPy can lose symbol
+namespaces, function attributes, and precision. Use SymPy only when the user
+requests it. If an operation is unsupported in the installed version, report
+the specific limitation.
+
 ## Build expressions directly
 
 Call special functions on their argument. For example, write `(n - d/2).gamma()`.
@@ -103,6 +112,24 @@ swapped = f(n, d).replace_multiple([Replacement(n, d), Replacement(d, n)])
 assert swapped == f(d, n)
 ```
 
+For an ordered function with a variable number of arguments, capture the
+prefix and suffix separately. Repeating the same single-argument wildcard
+tests equality even when the argument is a compound expression. Give wildcards
+in library rules a private namespace. Reusing a name such as `letter_` can
+silently inherit an earlier declaration's `is_integer=True` and narrow the
+matches. Build the rules once for a given head and reuse them. Here each
+successful step deletes two letters or one empty word, so repetition terminates.
+
+```python
+word = S("word")
+left, letter, right = S("words::left___", "words::letter_", "words::right___")
+rules = [
+    Replacement(word(left, letter, letter, right), word(left, right)),
+    Replacement(word(), 1),
+]
+assert f(word(n, x, x, n)).replace_multiple(rules, repeat=True) == f(1)
+```
+
 To transform a captured expression, defer the operation until the wildcard
 has its value. Here the derivative acts on the argument captured by `a_`.
 The same transformer can be reused across matches. [Transformers](https://symbolica.io/docs/transformers/)
@@ -142,6 +169,26 @@ example, `(x + N(2).sqrt()).to_polynomial(extensions=[])` discovers the
 algebraic coefficient and leaves only `x` as a variable. Convert back with
 `.to_expression()`. [Polynomial domains](https://symbolica.io/docs/polynomials/)
 
+For elimination, give every input polynomial the same variable order with
+the variables to eliminate first. Request lexicographic order explicitly.
+The basis elements independent of those variables generate the elimination
+ideal. This example eliminates `t` from a parametrized parabola.
+
+```python
+from symbolica import Polynomial
+
+t, y = S("t", "y")
+order = [t, x, y]
+system = [eq.to_polynomial(vars=order) for eq in (x - t, y - t**2)]
+basis = Polynomial.groebner_basis(system, grevlex=False)
+relations = [p.to_expression() for p in basis if not p.contains(t)]
+assert len(relations) == 1
+assert relations[0].replace(y, x**2).expand() == 0
+```
+
+For ideal membership, reduce the candidate polynomial against the basis
+using the same monomial order and test for a zero remainder. [Polynomial API](https://symbolica.io/docs/python_api/Polynomial/)
+
 ## Solve equations and keep the branches
 
 Pass an expression equal to zero, or build an equation with `.eq(rhs)`.
@@ -159,6 +206,19 @@ For a family of solutions, inspect `branch.free_variables()`. For problems
 with symbolic parameters, check `branch.conditions()` and the solution set's
 `coverage` and `coverage_guard` before using a result at exceptional parameter
 values. [Solving equations](https://symbolica.io/docs/solving/)
+
+When a linear system already has a coefficient matrix and the caller only
+needs one exact solution, use `Matrix.solve_any`. It handles consistent
+underdetermined systems and raises `ValueError` for an inconsistent system.
+
+```python
+from symbolica import Matrix
+
+A = Matrix.from_nested([[1, 2], [2, 4]])
+b = Matrix.vec([3, 6])
+solution = A.solve_any(b)
+assert A * solution == b
+```
 
 ## Evaluate at the required precision
 
