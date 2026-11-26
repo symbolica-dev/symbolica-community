@@ -130,6 +130,12 @@ rules = [
 assert f(word(n, x, x, n)).replace_multiple(rules, repeat=True) == f(1)
 ```
 
+For a rule that matches both a call and its child, use `nested=True` when
+the outer rule needs the rewritten child. For example, removing a wrapper
+from `f(f(x))` with `.replace(f(a_), a_, nested=True)` gives `x` in one
+pass. For a Python replacement callback that only handles numeric literals,
+use `a_.req_type(AtomType.Num)` as a guard to skip symbolic matches.
+
 To transform a captured expression, defer the operation until the wildcard
 has its value. Here the derivative acts on the argument captured by `a_`.
 The same transformer can be reused across matches. [Transformers](https://symbolica.io/docs/transformers/)
@@ -249,6 +255,18 @@ ev = poly.evaluator([x, n])
 values = ev.evaluate([[2., 3.], [4., 5.]])  # 10 and 36 in column 0
 ```
 
+For a vector of outputs and its Jacobian, differentiate once, then pass
+all outputs and derivatives to `Expression.evaluator_multiple`. Symbolica
+can share intermediate results across columns. For example, the three
+columns below are a value and its two partial derivatives in parameter order.
+
+```python
+params = [x, n]
+columns = [poly] + [poly.derivative(p) for p in params]
+joint = Expression.evaluator_multiple(columns, params)
+assert joint.evaluate([[2., 3.]]).tolist() == [[10., 7., 2.]]
+```
+
 ## Display and API lookup
 
 Set display forms when declaring a symbol. In a Jupyter or marimo cell, end
@@ -275,6 +293,8 @@ For general algebra examples, see the [first steps guide](https://symbolica.io/d
 Without a license key, native Symbolica is free for non-commercial use with
 one Symbolica thread in one process at a time per user on a machine.
 Concurrent calls from different threads or processes can terminate the
-process. Run Symbolica tests serially and reuse the active notebook kernel
-when running examples. Eligible hobbyists can request a free key for parallel
-use. [License options](https://symbolica.io/license/#get-hobbyist-license)
+process. In restricted mode, run tests serially and reuse the active notebook
+kernel. If scheduling depends on license status, check `symbolica.is_licensed()`
+in the active process. Licensed installations can use parallel workers. Leave
+evaluator optimization at its default unless the workload needs a specific
+worker count. Eligible hobbyists can request a free key for parallel use. [License options](https://symbolica.io/license/#get-hobbyist-license)
