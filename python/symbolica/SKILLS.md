@@ -5,11 +5,16 @@ description: Use when writing or reviewing Python code that constructs, rewrites
 
 # Writing Python with Symbolica
 
-Keep a Symbolica calculation in Symbolica from input to result. For example,
-pattern rewrites belong on `Expression`, truncated expansions on `Series`,
-and polynomial algorithms on `Polynomial`. If a familiar SymPy method name
-is missing, look up the operation on the corresponding Symbolica type in
-`core.pyi` beside this guide. A round trip through SymPy can lose symbol
+Start with [core.pyi](core.pyi), the Python type stub beside this guide. It
+lists the core API for your installed version, with method signatures,
+overloads, and examples. Search for `class Expression:` for operations on
+expressions, `class Symbol:` for built-in functions and constants, and
+`def S(` for symbol attributes. In the upstream kernel repository, the
+same reference is named `symbolica.pyi`.
+
+Keep a Symbolica calculation in Symbolica from input to result. Pattern
+rewrites belong on `Expression`, truncated expansions on `Series`, and
+polynomial algorithms on `Polynomial`. A round trip through SymPy can lose symbol
 namespaces, function attributes, and precision. Use SymPy only when the user
 requests it. If an operation is unsupported in the installed version, report
 the specific limitation.
@@ -267,7 +272,7 @@ joint = Expression.evaluator_multiple(columns, params)
 assert joint.evaluate([[2., 3.]]).tolist() == [[10., 7., 2.]]
 ```
 
-## Display and API lookup
+## Notebook display and examples
 
 Set display forms when declaring a symbol. In a Jupyter or marimo cell, end
 with the expression itself so the frontend can use its rich representation.
@@ -276,11 +281,6 @@ with the expression itself so the frontend can use its rich representation.
 mu = S("mu", print={"latex": r"\mu", "mathml": "<mi>μ</mi>"})
 mu * amplitude
 ```
-
-For signatures and examples matching the installed version, open
-`core.pyi` beside this file. Search for `class Expression:` for operations,
-`class Symbol:` for built-ins, and `def S(` for symbol attributes and display
-options. The upstream kernel calls its stub `symbolica.pyi`.
 
 For a HEPkit calculation, the Community wheel includes
 `examples/hep/hep_two_loop_kite.py`, which goes from a graph to exact and
