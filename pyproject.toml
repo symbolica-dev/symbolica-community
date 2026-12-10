@@ -24,6 +24,7 @@ classifiers = [
 
 [project.optional-dependencies]
 numpy = ["numpy"]
+notebook = ["symbolica[notebook-display]"]
 notebook-display = [
     "anywidget>=0.9,<1; python_version >= '3.9'",
     # Tensor SVG exports and outlined graph labels use optional typst-py.
