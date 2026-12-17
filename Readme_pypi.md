@@ -38,6 +38,12 @@ Symbolica can be installed for Python 3.9 or newer using `pip`:
 pip install symbolica
 ```
 
+Coding agents can read `symbolica/SKILLS.md` from the installed package for Python API idioms and examples.
+
+```sh
+python -c "from importlib.metadata import distribution; print(distribution('symbolica').locate_file('symbolica/SKILLS.md').read_text(encoding='utf-8'))"
+```
+
 Visit the [Get Started](https://symbolica.io/docs/get_started.html) page for detailed installation instructions.
 
 For Pyodide 314.x (Python 3.14), install the PyEmscripten wheel with `micropip`:
