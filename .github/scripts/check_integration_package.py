@@ -1,5 +1,6 @@
 """Check wheel namespaces and Cargo ownership in native and browser builds."""
 
+import hashlib
 import json
 import re
 import subprocess
@@ -17,14 +18,15 @@ ALGEBRA = ("symbolica", "numerica", "graphica")
 HEPKIT = (
     "feynkit-amplitude", "feynkit-cff", "feynkit-generator", "feynkit-graph",
     "feynkit-kinematics", "feynkit-model", "feynkit-py", "feynkit-tensor",
-    "feynkit-ufo", "linnet", "spenso", "spenso-macros", "spenso-hep-lib",
+    "feynkit-ufo", "feynkit-observables", "linnet", "linnet-py", "spenso", "spenso-macros", "spenso-hep-lib",
     "idenso", "spynso3", "symbolica-utils", "symbolica-notation",
 )
 OPTIONAL_HEPKIT = (
     "gammaloop-workspace-hack", "linnest", "linnet-render-py", "typst-renderer",
     "three-dimensional-reps", "kurvst",
 )
-RUSTRED = ("rustred", "rustred-order", "rustred-app", "rustred-feynkit", "rustred-python")
+RUSTRED = ("rustred", "rustred-order", "rustred-app", "rustred-feynkit", "rustred-python",
+           "rustred-resources", "rustred-topology", "rustred-campaign-contract")
 NATIVE_ONLY = ("vakint", "oneloop", "oneloop-python")
 
 
@@ -106,6 +108,19 @@ def owner(package):
     return str(manifest.parent.parent.parent)
 
 
+def check_staged_source(checkout, name, declared):
+    base = Path(__file__).resolve().parents[2]
+    assert Path(checkout) == base / "dist" / name, (name, checkout)
+    stamp = json.loads((Path(checkout) / ".community-source.json").read_text())
+    patch = base / "scripts/wasm_compat" / f"{name}.patch"
+    assert stamp["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
+    assert declared.split("?")[0] == "git+" + stamp["git"], (name, declared, stamp)
+    if name == "rustred":
+        assert stamp["rev"] == "898609a594170857f23052eca4d3afb7025e147f"
+    else:
+        assert declared.endswith("?rev=" + stamp["rev"]), (name, declared, stamp)
+
+
 def declared_source(root, name):
     matches = [d for d in root["dependencies"] if d["name"] == name]
     assert len(matches) == 1, (name, matches)
@@ -145,7 +160,10 @@ def check_graph(label, packages, nodes, root, *, community, native):
     symbolica = singleton(packages, "symbolica")
     assert "faster_alloc" not in nodes[symbolica["id"]]["features"], "host allocator policy changed"
     names = {p["name"] for p in packages}
-    assert "linnet-py" not in names, (label, "generic Linnet Python API in host")
+    if "feynkit-py" in names:
+        # The bindings now depend on linnet-py. Generic interop remains opt-in.
+        features = nodes[singleton(packages, "feynkit-py")["id"]]["features"]
+        assert "linnet-python" not in features or label == "stubgen", (label, features)
     if not community:
         forbidden = (*HEPKIT, *OPTIONAL_HEPKIT, "hyperbolica", "symbolica-amflow", *RUSTRED, *NATIVE_ONLY)
         assert not names.intersection(forbidden), (
@@ -161,7 +179,7 @@ def check_graph(label, packages, nodes, root, *, community, native):
         feynkit_source = singleton(packages, "feynkit-py")["source"]
         if feynkit_source is not None:
             assert re.fullmatch(
-                r"git\+https://github.com/alphal00p/gammaloop\?branch=feynkit#[0-9a-f]{40}",
+                r"git\+https://github.com/alphal00p/gammaloop\?branch=main#[0-9a-f]{40}",
                 feynkit_source,
             ), (label, "expected upstream FeynKit branch", feynkit_source)
             assert feynkit_source.startswith(declared_source(root, "feynkit-py") + "#"), (
@@ -178,12 +196,14 @@ def check_graph(label, packages, nodes, root, *, community, native):
         reducers = {owner(singleton(packages, name)) for name in RUSTRED}
         assert len(reducers) == 1, (label, "mixed RustRed core/app/bridge", reducers)
         reducer_source = next(iter(reducers))
-        assert reducer_source.startswith("git+https://github.com/alphal00p/rustred?"), (
-            label, "expected official RustRed source", reducer_source,
-        )
-        assert reducer_source.startswith(declared_source(root, "rustred-feynkit") + "#"), (
-            label, "RustRed source differs from host declaration", reducer_source,
-        )
+        declared = declared_source(root, "rustred-feynkit")
+        assert declared == "git+https://github.com/alphal00p/rustred?branch=main", declared
+        if reducer_source.startswith("git+"):
+            assert re.fullmatch(re.escape(declared) + r"#[0-9a-f]{40}", reducer_source), (
+                label, "RustRed source differs from host declaration", reducer_source,
+            )
+        else:
+            check_staged_source(reducer_source, "rustred", declared)
         bridge = singleton(packages, "rustred-feynkit")
         assert "campaign-api" in nodes[bridge["id"]]["features"], "RustRed campaign API disabled"
         for name in RUSTRED:
@@ -205,7 +225,9 @@ def check_graph(label, packages, nodes, root, *, community, native):
             )
             vakint = singleton(packages, "vakint")
             assert owner(vakint) != hepkit_owner, "Vakint must retain its separate owner revision"
-            if vakint["source"] is not None:
+            if vakint["source"] is None:
+                check_staged_source(owner(vakint), "vakint", declared_source(root, "vakint"))
+            else:
                 declared = declared_source(root, "vakint")
                 assert declared and re.search(r"\?rev=[0-9a-f]{40}$", declared), (
                     "Vakint requires an immutable host pin", declared,

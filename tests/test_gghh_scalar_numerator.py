@@ -21,9 +21,9 @@ _, notebook = app.run()
 catalogue = notebook["gghh_catalogue"](progress=None)
 # The exact reported graph has two triple-gluon vertices. Minimal contraction
 # left a closed tensor network: is_scalar passed, but parametrization failed.
-# The ID includes the model fingerprint, now canonicalized independently of
-# symbol registration order; this is the same graph as the former 6586fc41... ID.
-identity = "a9e6965720cd4b9ea5df45dd9033d5f5"
+# GammaLoop’s new canonical labelling exchanges the identical Higgs legs of
+# the former a9e69657... graph. The two triple-gluon vertices remain essential.
+identity = "f94ffd89caac3900c17d053821bf493a"
 diagram = catalogue.selected(identity)
 assert diagram.loop_count == 2
 assert sum(catalogue.model.vertex_rule(vertex.interaction).particles == ["g", "g", "g"]

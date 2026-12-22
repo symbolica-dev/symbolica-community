@@ -175,7 +175,8 @@ def test_graph_presentation_types_are_shared_by_both_renderers():
     diagram = (
         hepkit.Model.phi4()
         .process(["phi", "phi"], ["phi", "phi"])
-        .generate_diagrams(progress=None)
+        .amplitude(loops=0)
+        .build(run=hepkit.Run(progress=None))
         .diagrams[0]
     )
     diagram_drawing = diagram.render(config=settings)

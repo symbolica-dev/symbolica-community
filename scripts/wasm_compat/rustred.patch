@@ -1,0 +1,55 @@
+--- a/crates/rustred-core/src/algebra/matrix/field/traits.rs
++++ b/crates/rustred-core/src/algebra/matrix/field/traits.rs
+@@ -130,3 +130,3 @@
+-    fn nth(&self, value: Integer) -> Coefficient {
+-        self.charge_counter(|stats| &mut stats.non_matrix_trait_calls);
+-        self.contextual_integer(value)
++    fn nth(&self, value: impl Into<Integer>) -> Coefficient {
++        self.charge_counter(|stats| &mut stats.non_matrix_trait_calls);
++        self.contextual_integer(value.into())
+--- a/crates/rustred-core/src/node/childjob/proc.rs
++++ b/crates/rustred-core/src/node/childjob/proc.rs
+@@ -50,0 +51 @@
++#[cfg(not(target_arch = "wasm32"))]
+@@ -100,0 +102 @@
++#[cfg(not(target_arch = "wasm32"))]
+--- a/crates/rustred-core/src/node/auto.rs
++++ b/crates/rustred-core/src/node/auto.rs
+@@ -168,0 +169,7 @@
++#[cfg(target_arch = "wasm32")]
++fn run_children(jobs: Vec<Box<dyn FnOnce() + '_>>, _: usize, _: Option<u64>) -> Vec<(Option<f64>, i32)> {
++    // Emscripten cannot fork. Report the same failure as a failed native fork.
++    vec![(None, -2); jobs.len()]
++}
++
++#[cfg(not(target_arch = "wasm32"))]
+--- a/crates/rustred-core/src/node/driver.rs
++++ b/crates/rustred-core/src/node/driver.rs
+@@ -2091,0 +2092,6 @@
++#[cfg(target_arch = "wasm32")]
++pub fn forked<F: FnOnce() -> String>(_: &Path, _: &str, _: u64, _: F) -> Forked {
++    Forked::Failed("fork unavailable on WASM".into(), 0.0)
++}
++
++#[cfg(not(target_arch = "wasm32"))]
+--- a/crates/rustred-core/src/solver/exception.rs
++++ b/crates/rustred-core/src/solver/exception.rs
+@@ -250 +250 @@
+-    #[cfg(unix)]
++    #[cfg(all(unix, not(target_arch = "wasm32")))]
+@@ -316 +316 @@
+-    #[cfg(not(unix))]
++    #[cfg(any(not(unix), target_arch = "wasm32"))]
+--- a/crates/rustred-core/src/propagator/custom.rs
++++ b/crates/rustred-core/src/propagator/custom.rs
+@@ -113 +113 @@
+-const MAX_RECORD_BYTES: usize = 1 << 33;
++const MAX_RECORD_BYTES: usize = match 1usize.checked_shl(33) { Some(bytes) => bytes, None => usize::MAX };
+--- a/crates/rustred-core/src/propagator/scheme.rs
++++ b/crates/rustred-core/src/propagator/scheme.rs
+@@ -84,0 +85,5 @@
++/// In a browser, load optional reductions from RUSTRED_P_SCHEME_DIR on demand.
++#[cfg(target_arch = "wasm32")]
++pub const EMBEDDED_SCHEMES: &[(&str, &str)] = &[];
++
++#[cfg(not(target_arch = "wasm32"))]

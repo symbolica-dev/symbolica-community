@@ -14,7 +14,7 @@ class Vakint:
 
     Construct one instance and reuse it: initialization processes the complete topology library.
     """
-    def __new__(cls, run_time_decimal_precision: typing.Optional[builtins.int] = None, evaluation_order: typing.Optional[typing.Sequence[VakintEvaluationMethod]] = None, tensor_reduction_method: typing.Optional[builtins.str] = None, epsilon_symbol: typing.Optional[Expression] = None, mu_r_sq_symbol: typing.Optional[Expression] = None, form_exe_path: typing.Optional[builtins.str] = None, python_exe_path: typing.Optional[builtins.str] = None, verify_numerator_identification: typing.Optional[builtins.bool] = None, integral_normalization_factor: typing.Optional[builtins.str] = None, allow_unknown_integrals: typing.Optional[builtins.bool] = None, clean_tmp_dir: typing.Optional[builtins.bool] = None, number_of_terms_in_epsilon_expansion: typing.Optional[builtins.int] = None, use_dot_product_notation: typing.Optional[builtins.bool] = None, temporary_directory: typing.Optional[builtins.str] = None) -> Vakint:
+    def __new__(cls, run_time_decimal_precision: typing.Optional[builtins.int] = None, evaluation_order: typing.Optional[typing.Sequence[VakintEvaluationMethod]] = None, epsilon_symbol: typing.Optional[Expression] = None, mu_r_sq_symbol: typing.Optional[Expression] = None, form_exe_path: typing.Optional[builtins.str] = None, python_exe_path: typing.Optional[builtins.str] = None, verify_numerator_identification: typing.Optional[builtins.bool] = None, integral_normalization_factor: typing.Optional[builtins.str] = None, allow_unknown_integrals: typing.Optional[builtins.bool] = None, clean_tmp_dir: typing.Optional[builtins.bool] = None, number_of_terms_in_epsilon_expansion: typing.Optional[builtins.int] = None, use_dot_product_notation: typing.Optional[builtins.bool] = None, temporary_directory: typing.Optional[builtins.str] = None, *, tensor_reduction_method: typing.Optional[builtins.str] = None) -> Vakint:
         r"""
         Create a new Vakint instance, specifying details of the evaluation stack. Note that the same instance can be recycled across multiple evaluations.
         Note that the creation of a Vakint instance involves the processing and creation of the library of all known topologies, which can be time consuming.
@@ -22,32 +22,15 @@ class Vakint:
 
         ## Examples
         ```python
-        vakint = Vakint(
-            integral_normalization_factor="MSbar",
-            mu_r_sq_symbol=S("mursq"),
-            # If you select 5 terms, then MATAD will be used, but for 4 and fewer, alphaLoop is will be used as
-            # it is first in the evaluation_order supplied.
-            number_of_terms_in_epsilon_expansion=4,
-            evaluation_order=[
-                VakintEvaluationMethod.new_alphaloop_method(),
-                VakintEvaluationMethod.new_matad_method(),
-                VakintEvaluationMethod.new_fmft_method(),
-                VakintEvaluationMethod.new_pysecdec_method(
-                    min_n_evals=10_000,
-                    max_n_evals=1000_000,
-                    numerical_masses=masses,
-                    numerical_external_momenta=external_momenta
-                ),
-            ],
-            tensor_reduction_method="feynkit",
-            form_exe_path="form",
-            python_exe_path="python3",
-        )
+        >>> from symbolica.community.hepkit.vakint import Vakint
+        >>> vakint = Vakint(evaluation_order=[])
+        >>> vakint is not None
+        True
         ```
 
         An empty evaluation order is appropriate for matching, canonicalization, and tensor
         reduction. Add explicit `VakintEvaluationMethod` entries before evaluating an integral;
-        construction validates the executables required by those entries.
+        each operation validates the external executables it needs.
 
         Parameters
         ----------
@@ -56,8 +39,6 @@ class Vakint:
             The decimal precision to be used during the evaluation. Default is 17.
         evaluation_order : Optional[Sequence[VakintEvaluationMethod]]
             A list of `VakintEvaluationMethod` instances specifying the order in which evaluation methods are to be applied. Default is all available methods in a sensible order.
-        tensor_reduction_method : Optional[str]
-            Numerator tensor-reduction backend: "feynkit" is the default, native backend and does not require FORM; "alphaloop" explicitly selects the historical FORM projector.
         epsilon_symbol : Optional[Expression]
             The symbol to be used for the dimensional regularisation parameter epsilon. Default is "ε".
         mu_r_sq_symbol : Optional[Expression]
@@ -80,6 +61,8 @@ class Vakint:
             Whether to use dot product notation for scalar products. Default is False.
         temporary_directory : Optional[str]
             The path to the temporary directory to be used. Default is None, in which case a system temporary directory will be used.
+        tensor_reduction_method : Optional[str]
+            Keyword-only. Numerator tensor-reduction backend: "feynkit" is the default, native backend and does not require FORM; "alphaloop" explicitly selects the historical FORM projector.
         """
     def numerical_result_from_expression(self, expr: Expression) -> VakintNumericalResult:
         r"""
@@ -181,8 +164,7 @@ class Vakint:
         """
     def tensor_reduce(self, integral_expression: Expression) -> Expression:
         r"""
-        Convert a vakint expression to a form where tensor integrals are reduced to scalar integrals.
-        The backend is selected by `tensor_reduction_method` when constructing `Vakint`.
+        Reduce the tensor integrals in a Vakint expression to scalar integrals.
 
         ## Examples
         ```python
@@ -254,8 +236,9 @@ class Vakint:
         True
         ```
 
-        This complete path performs tensor reduction before integral evaluation and therefore
-        has the same FORM requirement as `evaluate_integral` for the AlphaLoop method.
+        This path uses the selected tensor backend before integral evaluation. Here the native
+        FeynKit backend reduces the numerator; the AlphaLoop integral-evaluation method requires
+        FORM, just as it does for `evaluate_integral`.
 
         Parameters
         ----------
@@ -301,9 +284,12 @@ class VakintEvaluationMethod:
 
         ## Examples
         ```python
-        rustred_method = VakintEvaluationMethod.new_rustred_method(
-            substitute_masters=True
-        )
+        >>> from symbolica.community.hepkit.vakint import VakintEvaluationMethod
+        >>> rustred_method = VakintEvaluationMethod.new_rustred_method(
+        ...     substitute_masters=True
+        ... )
+        >>> "RustRed" in str(rustred_method)
+        True
         ```
 
         Parameters
@@ -378,7 +364,7 @@ class VakintEvaluationMethod:
         it means `substitute_masters`.
         """
     @classmethod
-    def new_pysecdec_method(cls, quiet: typing.Optional[builtins.bool] = None, relative_precision: typing.Optional[builtins.float] = None, min_n_evals: typing.Optional[builtins.int] = None, max_n_evals: typing.Optional[builtins.int] = None, reuse_existing_output: typing.Optional[builtins.str] = None, numerical_masses: typing.Optional[typing.Mapping[builtins.str, builtins.float]] = None, numerical_external_momenta: typing.Optional[typing.Mapping[builtins.int, tuple[builtins.float, builtins.float, builtins.float, builtins.float]]] = None) -> VakintEvaluationMethod:
+    def new_pysecdec_method(cls, quiet: typing.Optional[builtins.bool] = None, relative_precision: typing.Optional[builtins.float] = None, min_n_evals: typing.Optional[builtins.int] = None, max_n_evals: typing.Optional[builtins.int] = None, reuse_existing_output: typing.Optional[builtins.str] = None, numerical_parameters: typing.Optional[typing.Mapping[builtins.str, tuple[builtins.float, builtins.float]]] = None, numerical_external_momenta: typing.Optional[typing.Mapping[builtins.int, tuple[builtins.float, builtins.float, builtins.float, builtins.float]]] = None) -> VakintEvaluationMethod:
         r"""
         Create a new VakintEvaluationMethod instance representing the numerical pySecDec method.
 
@@ -391,7 +377,7 @@ class VakintEvaluationMethod:
         ...     min_n_evals=10_000,
         ...     max_n_evals=1_000_000_000_000,
         ...     reuse_existing_output=None,
-        ...     numerical_masses={"muvsq": 1.0},
+        ...     numerical_parameters={"muvsq": (1.0, 0.0), "coupling": (1.0, 2.0)},
         ...     numerical_external_momenta={
         ...         1: (1.0, 0.0, 0.0, 0.0),
         ...         2: (0.0, 1.0, 0.0, 0.0),
@@ -401,7 +387,7 @@ class VakintEvaluationMethod:
         True
         ```
 
-        pySecDec performs numerical evaluation, so every required mass and external momentum
+        pySecDec performs numerical evaluation, so every required mass, numerator parameter and external momentum
         must have a numerical value. Constructing this method does not run pySecDec; evaluation
         requires a working Python/pySecDec installation.
 
@@ -418,8 +404,8 @@ class VakintEvaluationMethod:
            The maximum number of evaluations to be performed in the numerical integration. Default is 1,000,000,000,000.
         reuse_existing_output : Optional[str]
            Path to existing pySecDec output to reuse. Default is None.
-        numerical_masses : Optional[Dict[str, float]]
-           A dictionary mapping mass parameter names to their numerical values. Default is an empty dictionary.
+        numerical_parameters : Optional[Dict[str, Tuple[float, float]]]
+           Mass and numerator parameter values as (real, imaginary) pairs. Pole masses must be real. Default is an empty dictionary.
         numerical_external_momenta : Optional[Dict[int, Tuple[float, float, float, float]]]
            A dictionary mapping external momentum indices to their numerical 4-vector values. Default is an empty dictionary.
         """

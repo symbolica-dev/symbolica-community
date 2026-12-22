@@ -4,7 +4,7 @@ import tempfile
 
 from symbolica import ComplexFloat, E, Expression, Float, S, get_citations
 from symbolica.community.hep import integration
-from symbolica.community.hepkit import Model, Process
+from symbolica.community.hepkit import Model, Process, Restrict
 
 _numerical_reference_ids = {
     "arXiv:2607.08477", "arXiv:2006.05510", "arXiv:2201.11669", "arXiv:2112.07578",
@@ -41,7 +41,10 @@ def check_higgs_standard_model():
     vertices = ["GGGHEWWW", "GGGHEWZZ", "GGGHHEFT"]
     for name in vertices:
         assert extended.vertex_rule(name).particles == ["g", "g", "g", "H"]
-    assert isinstance(extended.process(["g", "g"], ["g", "H"], vertex_allow=vertices), Process)
+    process = extended.process(["g", "g"], ["g", "H"])
+    assert isinstance(process, Process)
+    request = process.amplitude(loops=0, restrict=Restrict().only_vertices(vertices))
+    assert isinstance(request.process, Process)
     before_collision = extended.to_json()
     try:
         integration.HiggsJetAmplitude.with_form_factor_vertices(extended)

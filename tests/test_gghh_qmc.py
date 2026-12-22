@@ -20,6 +20,7 @@ import runpy
 import sys
 
 from symbolica import E
+from symbolica.community import hepkit as hep
 from symbolica.community.hepkit import sector_decomposition as sd
 
 directory = sys.argv[1]
@@ -30,11 +31,11 @@ catalogue = current['gghh_catalogue'](progress=None)
 if sys.argv[2] == 'triangle':
     # Retain the explicit reducible-graph branch regression independently of
     # the complete notebook catalogue's default selection.
-    result = catalogue.process.generate_diagrams(
-        loops=1, coupling_orders={'QED': 2}, threads=1,
-        symmetrize_initial=True, symmetrize_final=True,
-        maximum_bridges=None, filter_zero_color=True,
-        numerator_grouping=None, projector=E('1'), progress=None)
+    result = catalogue.process.amplitude(
+        loops=1, orders={'QED': 2}, restrict=hep.Restrict().only_particles([6, 21, 25]),
+        topology=hep.TopologyRules.amputated(snails=hep.Veto.massless()),
+        symmetrize=hep.Symmetrize(initial=True, final_state=True),
+    ).build(filter_zero_color=True, projector=E('1'), run=hep.Run(threads=1, progress=None))
     catalogue = replace(catalogue, result=result)
 
 def integrate(kernels):

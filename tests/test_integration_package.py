@@ -55,7 +55,7 @@ def test_wasm_graph_retains_host_build_dependencies_and_filters_inactive_names(m
 
 def browser_graph():
     algebra = CHECK.algebra_sources()
-    hepkit = "git+https://github.com/alphal00p/gammaloop?branch=feynkit"
+    hepkit = "git+https://github.com/alphal00p/gammaloop?branch=main"
     packages = [package(name, algebra[name] + "#" + "a" * 40) for name in CHECK.ALGEBRA]
     packages += [package(name, hepkit + "#" + "b" * 40) for name in CHECK.HEPKIT]
     rustred = "git+https://github.com/alphal00p/rustred?branch=main"

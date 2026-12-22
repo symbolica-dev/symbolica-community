@@ -171,7 +171,7 @@ from symbolica.community import hepkit as hep
 assert hep.FeynmanDiagram.__module__ == "symbolica.community.hepkit"
 model = hep.Model.from_json(hep_model_json)
 process = model.process(["scalar_0"], ["scalar_0", "scalar_0"])
-generated = process.generate_diagrams(loops=1, max_vertices=3, allow_self_loops=False)
+generated = process.amplitude(loops=1, topology=hep.TopologyRules.amputated(max_vertices=3, self_loops=False)).build(run=hep.Run(progress=None))
 assert generated.report.completed and len(generated) > 0
 alignment_members = [member for _ in range(16) for group in generated.groups for member in group.members]
 assert alignment_members and all(0 <= member.diagram < len(generated) for member in alignment_members)

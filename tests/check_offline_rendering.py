@@ -61,7 +61,7 @@ try:
         assert float(figure.attrib["width"]) == float(
             figure.attrib["viewBox"].split()[2]
         )
-    # Process geometry must keep the large interaction blob and visible legs.
+    # Check both the compact process default and explicitly enlarged interaction blobs.
     # Check the rendered SVG: seed-only checks miss pins lost during layout.
     ns = "{http://www.w3.org/2000/svg}"
     for incoming, outgoing, config in (
@@ -76,7 +76,10 @@ try:
         drawing = ET.fromstring(model.process(incoming, outgoing).render(config=config).to_svg())
         blob = drawing.find(ns + "circle")
         cx, cy, radius = (float(blob.attrib[k]) for k in ("cx", "cy", "r"))
-        assert radius >= 45, radius
+        if config is None:
+            assert math.isclose(radius, 1.15 * 13.5, abs_tol=0.01), radius
+        else:
+            assert radius >= 45, radius
         paths = [p for p in drawing.findall(ns + "path") if p.get("fill") == "none"]
         # A straight particle line can be emitted as several cubic segments.
         legs = []
@@ -105,7 +108,9 @@ try:
             xs, ys = zip(*tips)
             assert min(xs) < cx < max(xs) and min(ys) < cy < max(ys)
     ET.fromstring(model.process([], []).render().to_svg())
-    amplitude = process.generate_amplitude(loops=2, progress=None)
+    amplitude = process.amplitude(
+        loops=2, topology=hep.TopologyRules.amputated()
+    ).build(run=hep.Run(progress=None)).into_amplitude()
     assert len(amplitude.diagrams) == 48
     assert "<svg" in amplitude._repr_mimebundle_(include=["text/html"])["text/html"]
     diagram = amplitude.diagrams[0]
@@ -131,9 +136,9 @@ try:
     requires_optional_typst(network_view.outlined)
     requires_optional_typst(network.to_linnest)
     scalar = hep.Model.phi3()
-    cross = scalar.process(["phi"], ["phi", "phi"]).generate_cross_section(
-        loops=1, max_vertices=2, allow_self_loops=True, progress=None
-    )[0]
+    cross = scalar.process(["phi"], ["phi", "phi"]).cross_section(
+        loops=1, topology=hep.TopologyRules(max_vertices=2, self_loops=True)
+    ).build(run=hep.Run(progress=None))[0]
     original = cross.to_json()
     sewn_identities = None
     for split in (False, True):

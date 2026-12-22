@@ -32,6 +32,29 @@ The cross-build environment contains the matching Emscripten SDK and Pyodide
 runtime. Rust 1.98 is used because Pyodide's default Rust version predates this
 package's minimum Rust version.
 
+## Prepare the pinned dependencies
+
+Run `python scripts/wasm_compat/prepare.py` before using Cargo. This stages
+the pinned RustRed, FastSecDec, RustFlow, Hyperbolica, OneLoop reduction and
+Vakint sources under `dist/`, applies the compatibility patches and writes
+an ignored Cargo configuration. The script verifies resolution with
+`cargo metadata --locked`. Symbolica and GammaLoop resolve directly from
+their official `community` and `main` branches at the locked revisions.
+
+RustRed uses the `main` revision pinned in the preparation script.
+FastSecDec uses the December `gammaloop-main` revision, which retains the
+existing memory and time limits. When updating older examples, use
+`process.amplitude(loops=...).build(run=hep.Run(...))` or
+`process.cross_section(loops=...).build(...)`. Generation filters now
+belong to the request through `Restrict`, `TopologyRules` and `Symmetrize`.
+
+The browser build omits RustRed’s embedded propagator schemes. To use a
+scheme, make its JSON available in Pyodide's filesystem and set
+`RUSTRED_P_SCHEME_DIR` to that directory. Keep the optional Vakint data
+wheel separate from the browser distribution. It includes large reduction
+tables used by the extended validation suite. The FastSecDec QMC vectors
+total less than 140 KiB.
+
 ## Build and validate
 
 Choose a fresh output directory for each build. The build script captures the
@@ -77,7 +100,16 @@ export PYODIDE_DIST_DIR
 PYODIDE_DIST_DIR=$(pyodide config get dist_dir)
 node .github/scripts/test_pyodide.mjs "$WASM_OUTDIR"
 
+python scripts/wasm_compat/check_tables.py "$WASM_OUTDIR"/*-pyemscripten_2026_0_wasm32.whl
 python scripts/check_distribution_size.py "$WASM_OUTDIR"/*.whl
+```
+
+To run the FastSecDec tests on a Community build, use the same runtime and
+the staged checkout.
+
+```bash
+FASTSECDEC_CHECKOUT="$PWD/dist/fastsecdec" \
+  node .github/scripts/test_fastsecdec_pyodide.mjs "$WASM_OUTDIR"
 ```
 
 The validation installs the final Zstd wheel and both data wheels with

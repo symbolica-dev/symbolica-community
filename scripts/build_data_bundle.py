@@ -19,6 +19,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def asset_source(package):
+    """Keep the independent Vakint data pin in manifests for staged builds."""
+    if package["name"] == "vakint" and not package.get("source"):
+        crate = Path(package["manifest_path"]).parent
+        marker = ROOT / "dist/vakint/.community-source.json"
+        if crate == marker.parent / "crates/vakint" and marker.is_file():
+            stamp = json.loads(marker.read_text())
+            return f"git+{stamp['git']}?rev={stamp['rev']}#vakint@{package['version']}"
+    return package["id"]
+
+
 def build(metadata, output, version, check_catalog=False):
     packages = {package["name"]: package for package in metadata["packages"]}
     payloads, records = {}, []
@@ -46,8 +57,8 @@ def build(metadata, output, version, check_catalog=False):
                 "description": entry["description"],
                 "sha256": hashlib.sha256(content).hexdigest(),
                 "size": len(content),
-                "consumer": package["id"],
-                "source": source_package["id"],
+                "consumer": asset_source(package),
+                "source": asset_source(source_package),
                 "source_path": entry["path"],
             }
             if name.endswith(".gz"):

@@ -14,6 +14,7 @@ exclude = ["dist", "reports/**"]
 
 # Keep this host independent when checked out inside another Rust workspace.
 [workspace]
+exclude = ["dist"]
 resolver = "3"
 
 [[bin]]
@@ -76,30 +77,30 @@ python_stubgen = [
     "community",
     "pyo3-stub-gen",
     "symbolica/python_stubgen",
-    "spynso3/python_stubgen",
-    "linnet-render-py/python_stubgen",
-    "feynkit-py/python_stubgen",
-    "vakint/python_stubgen",
+    "spynso3/python-stubs",
+    "linnet-render-py/python-stubs",
+    "feynkit-py/python-stubs",
+    "vakint/python-stubs",
     "one-loop-reduce-python/python_stubgen",
     "symbolica-amflow/python_stubgen",
     "fastsecdec-python?/python_stubgen",
 ]
 
 [dependencies]
-symbolica-data = { git = "https://github.com/alphal00p/gammaloop", branch = "feynkit" }
+symbolica-data = { git = "https://github.com/alphal00p/gammaloop", branch = "main" }
 serde_json = "1"
-fastsecdec-python = { optional = true, git = "https://github.com/alphal00p/fastSecDec", rev = "3d1c81520a971f1833725e2228b477a1cec8f44a", default-features = false }
+fastsecdec-python = { optional = true, git = "https://github.com/alphal00p/fastSecDec", rev = "fcb9a30546d476960496b26a5b223c339696d6e9", default-features = false }
 hyperbolica = { optional = true, git = "https://github.com/lcnbr/hyperbolica", rev = "2e6fe4ef9c715d70f937aca53211793727f819b9", default-features = false, features = ["python"] }
-one-loop-reduce-python = { optional = true, git = "https://github.com/lcnbr/one-loop-reduce", rev = "c9613cf07831eab53a12a1c85242eb026f9697a5", default-features = false }
-spynso3 = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false }
-linnet-render-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false }
+one-loop-reduce-python = { optional = true, git = "https://github.com/lcnbr/one-loop-reduce", rev = "59ed56a0c5b8822e311c9b4c1066e490db4c1676", default-features = false }
+spynso3 = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
+linnet-render-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
 # Aggregates the cff, generator, graph, tensor, model, and kinematics bindings.
-feynkit-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false, features = ["ufo"] }
+feynkit-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false, features = ["ufo"] }
 # Embed the IBP bridge in both hosts so it shares their Symbolica atoms.
 rustred-feynkit = { optional = true, git = "https://github.com/alphal00p/rustred", branch = "main", default-features = false, features = ["campaign-api"] }
 symbolica = { version = "3.0.2", default-features = false, features = ["python_export"] }
 symbolica-integrate = { version = "2.0.2", default-features = false, features = ["compressed-step-metadata"] }
-symbolica-amflow = { optional = true, git = "https://github.com/alphal00p/RustFlow", rev = "0cd246ecba3e2cca587a1b207b9dbc26c77e81ea", default-features = false, features = ["python_api"] }
+symbolica-amflow = { optional = true, git = "https://github.com/alphal00p/RustFlow", rev = "b97354ca158a67b343796109a7906295c29ae933", default-features = false, features = ["python_api"] }
 # Tensor bindings split methods across impl blocks on both native and WASM.
 pyo3 = { version = "0.28", features = ["multiple-pymethods"] }
 pyo3-stub-gen = { version = "0.17", optional = true, default-features = false, features = [
@@ -108,11 +109,11 @@ pyo3-stub-gen = { version = "0.17", optional = true, default-features = false, f
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Share the host kernel; OneLOop currently requires native numeric/JIT support.
-oneloop-python = { optional = true, git = "https://github.com/alphal00p/oneloopmaster", rev = "73102242c9c35e92be30f4e1f877e141b8f73c6c", default-features = false, features = ["community"] }
+oneloop-python = { optional = true, git = "https://github.com/alphal00p/oneloopmaster", rev = "9f9f04d27d165aa642594b067bb5ac9f0b862e5f", default-features = false, features = ["community", "native"] }
 # Keep embedded SymJIT caches and generated native evaluators out of wheels.
-oneloop = { optional = true, git = "https://github.com/alphal00p/oneloopmaster", rev = "73102242c9c35e92be30f4e1f877e141b8f73c6c", default-features = false }
+oneloop = { optional = true, git = "https://github.com/alphal00p/oneloopmaster", rev = "9f9f04d27d165aa642594b067bb5ac9f0b862e5f", default-features = false }
 # RustRed-enabled Vakint is independently pinned; its assets use the host loader.
-vakint = { optional = true, git = "https://github.com/alphal00p/gammaloop", rev = "e874266e92b1c5a39a54b268a26862e6ee4745de", features = ["symbolica_community_module"] }
+vakint = { optional = true, git = "https://github.com/alphal00p/gammaloop", rev = "5c0c1262740d7cad7fbf37f01e0ac4e8221eefca", features = ["python"] }
 
 # All community modules share one Symbolica kernel and numeric owners.
 [patch.crates-io]
@@ -121,3 +122,24 @@ symbolica = { git = "https://github.com/symbolica-dev/symbolica", branch = "comm
 numerica = { git = "https://github.com/symbolica-dev/symbolica", branch = "community" }
 graphica = { git = "https://github.com/symbolica-dev/symbolica", branch = "community" }
 symbolica-typst-plugin = { git = "https://github.com/symbolica-dev/symbolica-typst-plugin", rev = "57b7455b37c30f4f87353c0073e49f5225e937ab" }
+# Limit per-module LLVM memory while retaining O3 and ThinLTO.
+[profile.release-performance.package.rustred]
+codegen-units = 32
+
+[profile.release-performance.package.rustred-python]
+codegen-units = 16
+
+[profile.release-performance.package.rustred-feynkit]
+codegen-units = 16
+
+[profile.release-performance.package.symbolica-amflow]
+codegen-units = 16
+
+[profile.release-performance.package.feynkit-py]
+codegen-units = 16
+
+[profile.release-performance.package.spynso3]
+codegen-units = 16
+
+[profile.release-performance.package.symbolica_community]
+codegen-units = 16

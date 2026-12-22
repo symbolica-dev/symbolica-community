@@ -523,6 +523,6 @@ pub const ALL: &[symbolica_data::Asset] = &[
     symbolica_data::Asset { name: "vakint/templates/run_alphaloop_integral_evaluation.txt", sha256: "c5050cfc89c3fe645cd99c12205b48f107d207051c4ce2ae20ecf5a372e78498", size: 417, description: "Vakint FORM source or execution template: run_alphaloop_integral_evaluation.txt" },
     symbolica_data::Asset { name: "vakint/templates/run_fmft.txt", sha256: "35afc6455639b940a802f55b6828c5e9638215a2a9eba4f39c87239f8264026a", size: 302, description: "Vakint FORM source or execution template: run_fmft.txt" },
     symbolica_data::Asset { name: "vakint/templates/run_matad.txt", sha256: "446543fce5b1a4d89916a3ea2463721f202cba9419839eefbf3c3498aeeff571", size: 333, description: "Vakint FORM source or execution template: run_matad.txt" },
-    symbolica_data::Asset { name: "vakint/templates/run_pySecDec_template.txt", sha256: "8416e5d43c95005b2876e23d5d92150636fbe89b1135286c31c1f424cc9c7de1", size: 15537, description: "Vakint FORM source or execution template: run_pySecDec_template.txt" },
+    symbolica_data::Asset { name: "vakint/templates/run_pySecDec_template.txt", sha256: "11e6b5c71091ed53d51390b8a79621f5c2f5594a179345d82e4e247532f489a9", size: 16141, description: "Vakint FORM source or execution template: run_pySecDec_template.txt" },
     symbolica_data::Asset { name: "vakint/templates/run_tensor_reduction.txt", sha256: "e91a72c45d65545cbd48365fe3d9104565b744daaded7e9171e0342686939364", size: 462, description: "Vakint FORM source or execution template: run_tensor_reduction.txt" },
 ];

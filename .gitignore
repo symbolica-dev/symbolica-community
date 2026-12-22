@@ -19,3 +19,4 @@ uv.lock
 __marimo__/
 *.log
 /.ci-cache/
+/.cargo/wasm-compat.toml

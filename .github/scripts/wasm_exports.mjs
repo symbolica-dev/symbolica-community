@@ -18,6 +18,11 @@ const inventoryConstructors = [
   /^_RNvNv(?:Cs[0-9A-Za-z]+_13feynkit_graph|NtCs[0-9A-Za-z]+_11feynkit_cff7symbols)1__6___CTOR$/,
   /^_RNvNv(?:Nt)*Cs[0-9A-Za-z]+_11hyperbolica(?:7symbols|6python)[0-9A-Za-z_]*1__6___CTOR$/,
   /^_ZN11hyperbolica7symbols1_6__CTOR17h[0-9a-f]{16}E$/,
+  /^_RNvNvNtCs[0-9A-Za-z]+_18feynkit_kinematics7symbols1__6___CTOR$/,
+  // FeynKit links the Linnet bindings even when Python interop is disabled.
+  /^_RNvNvNtCs[0-9A-Za-z]+_9linnet_py(?:3dot|5graph|8topology|9streaming)s[0-9A-Za-z]*_1__6___CTOR$/,
+  /^_RNvNvNtNtCs[0-9A-Za-z]+_9linnet_py5graph(?:10algorithm|8generate)s[0-9A-Za-z]*_1__6___CTOR$/,
+  /^_RNvNvNtNtNtCs[0-9A-Za-z]+_9linnet_py5graph8generate(?:5view|7report|9callback)s[0-9A-Za-z]*_1__6___CTOR$/,
   // multiple-pymethods registers Python method blocks through inventory.
   // Only accept constructor globals from the known binding namespaces.
   // Rust v0 inserts an extra separator before `_rustred`'s leading underscore.

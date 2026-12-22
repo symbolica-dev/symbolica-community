@@ -147,11 +147,11 @@ def _(E, hep, model):
     vertices = [v for v in model.vertex_rules
                 if sorted(model.particle(p).pdg_code for p in v.particles)
                 in ([-6, 6, 21], [-6, 6, 25])]  # ttg and ttH
-    process = model.process([21, 21], [25, 25], vertex_allow=vertices)
-    diagrams = process.generate_diagrams(
-        loops=2, max_vertices=6, threads=1, projector=E("1"),
-        numerator_grouping=hep.NumeratorGrouping("none"),
-    ).diagrams
+    process = model.process([21, 21], [25, 25])
+    diagrams = process.amplitude(
+        loops=2, restrict=hep.Restrict().only_vertices(vertices),
+        topology=hep.TopologyRules.amputated(max_vertices=6, bridges=hep.Bridges.one_pi_in_loops()),
+    ).build(run=hep.Run(threads=1), projector=E("1")).diagrams
     return (diagrams,)
 
 

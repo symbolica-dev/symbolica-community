@@ -178,14 +178,12 @@ def _(mo):
 @app.cell
 def _(Counter, hep, is_kite):
     model = hep.Model.phi3()
-    generated = model.process(["phi"], ["phi"]).generate_diagrams(
+    generated = model.process(["phi"], ["phi"]).amplitude(
         loops=2,
-        threads=1,
-        max_vertices=4,
-        allow_self_loops=False,
-        maximum_bridges=0,
-        progress=None,
-    )
+        topology=hep.TopologyRules.amputated(
+            bridges=hep.Bridges.at_most(0), max_vertices=4, self_loops=False
+        ),
+    ).build(run=hep.Run(threads=1, progress=None))
     (diagram,) = [candidate for candidate in generated if is_kite(candidate)]
     edges = sorted(diagram.internal_edges, key=lambda edge: edge.id)
     degrees = Counter(vertex for edge in edges for vertex in (edge.source, edge.target))

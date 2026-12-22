@@ -1,0 +1,561 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 483cee0..74cf4a1 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -12,0 +13 @@ rust-version = "1.96"
++rustred-resources = { git = "https://github.com/alphal00p/rustred", branch = "main", features = ["serde", "bincode"] }
+diff --git a/bindings/python/Cargo.toml b/bindings/python/Cargo.toml
+index 6ac9d6f..686400c 100644
+--- a/bindings/python/Cargo.toml
++++ b/bindings/python/Cargo.toml
+@@ -28,0 +29 @@ python_stubgen = [
++rustred-resources = { git = "https://github.com/alphal00p/rustred", branch = "main", features = ["serde", "bincode"] }
+diff --git a/bindings/python/scripts/test-pyodide.mjs b/bindings/python/scripts/test-pyodide.mjs
+index 7a22748..e5d53b4 100644
+--- a/bindings/python/scripts/test-pyodide.mjs
++++ b/bindings/python/scripts/test-pyodide.mjs
+@@ -12 +12,4 @@ assert(wheelDir && runtimeDir && communityRoot, "Pass wheel and community checko
+-const wheels = (await readdir(wheelDir)).filter(name => name.endsWith("-pyemscripten_2026_0_wasm32.whl"));
++const files = await readdir(wheelDir);
++const fonts = files.filter(name => name.startsWith("symbolica_fonts-") && name.endsWith(".whl"));
++assert.equal(fonts.length, 1, "Expected exactly one local Symbolica fonts wheel");
++const wheels = files.filter(name => name.endsWith("-pyemscripten_2026_0_wasm32.whl"));
+@@ -21,0 +25,2 @@ await pyodide.loadPackage("micropip");
++pyodide.FS.writeFile(`/${fonts[0]}`, await readFile(join(wheelDir, fonts[0])));
++pyodide.globals.set("fonts_wheel_uri", `emfs:/${fonts[0]}`);
+@@ -36,0 +42 @@ const paths = [
++  "bindings/python/tests/_fixtures.py",
+@@ -57,0 +64 @@ import micropip
++await micropip.install(fonts_wheel_uri)
+diff --git a/bindings/python/src/generation_session.rs b/bindings/python/src/generation_session.rs
+index 9cd1eb9..19496b1 100644
+--- a/bindings/python/src/generation_session.rs
++++ b/bindings/python/src/generation_session.rs
+@@ -28 +28 @@ pub(crate) struct PyGenerationSession {
+-    budget: Option<symbolica::utils::resources::ResourceBudget>,
++    budget: Option<rustred_resources::ResourceBudget>,
+@@ -43 +43 @@ impl PyGenerationSession {
+-        if let Err(error) = symbolica::utils::resources::checkpoint() {
++        if let Err(error) = rustred_resources::checkpoint() {
+@@ -182,2 +182,2 @@ impl PyGenerationSession {
+-                symbolica::utils::resources::ResourceBudget::new(limits)
+-                    .run(symbolica::utils::resources::ResourceBudget::capture_current)
++                rustred_resources::ResourceBudget::new(limits)
++                    .run(rustred_resources::ResourceBudget::capture_current)
+diff --git a/bindings/python/src/progress.rs b/bindings/python/src/progress.rs
+index 83fb187..21e89f8 100644
+--- a/bindings/python/src/progress.rs
++++ b/bindings/python/src/progress.rs
+@@ -110 +110 @@ impl<'a> GenerationProgress<'a> {
+-                presenter.update(py, title, &subtitle)?;
++                presenter.update(py, title, &subtitle, status.completed, status.total)?;
+diff --git a/bindings/python/src/resources.rs b/bindings/python/src/resources.rs
+index 3a54fcd..efeec64 100644
+--- a/bindings/python/src/resources.rs
++++ b/bindings/python/src/resources.rs
+@@ -3,0 +4 @@ use pyo3::{exceptions::PyValueError, prelude::*};
++use rustred_resources::{self as resources, ResourceBudget, ResourceLimits};
+@@ -5 +5,0 @@ use std::time::Duration;
+-use symbolica::utils::resources::{self, ResourceBudget, ResourceLimits};
+diff --git a/bindings/python/tests/test_fastsecdec.py b/bindings/python/tests/test_fastsecdec.py
+index 96cdb57..090e88c 100644
+--- a/bindings/python/tests/test_fastsecdec.py
++++ b/bindings/python/tests/test_fastsecdec.py
+@@ -73 +73 @@ def test_selected_subgraph_guard_is_preserved(prepared):
+-    diagram = process.generate_cross_section(loops=1).diagrams[0]
++    diagram = process.cross_section(loops=1).build().diagrams[0]
+@@ -291 +291 @@ def test_diagram_expression_copy_rejects_partial_views():
+-    diagram = model.process(["phi", "phi"], ["phi", "phi"]).generate_cross_section(loops=1).diagrams[0]
++    diagram = model.process(["phi", "phi"], ["phi", "phi"]).cross_section(loops=1).build().diagrams[0]
+diff --git a/crates/fastsecdec-cli/Cargo.toml b/crates/fastsecdec-cli/Cargo.toml
+index 3e6791f..86d54b4 100644
+--- a/crates/fastsecdec-cli/Cargo.toml
++++ b/crates/fastsecdec-cli/Cargo.toml
+@@ -12,0 +13 @@ path = "src/main.rs"
++rustred-resources.workspace = true
+diff --git a/crates/fastsecdec-cli/src/artifact.rs b/crates/fastsecdec-cli/src/artifact.rs
+index 3786f4b..c10f9ed 100644
+--- a/crates/fastsecdec-cli/src/artifact.rs
++++ b/crates/fastsecdec-cli/src/artifact.rs
+@@ -0,0 +1 @@
++use rustred_resources as resources;
+@@ -8 +8,0 @@ use std::{
+-use symbolica::utils::resources;
+diff --git a/crates/fastsecdec-cli/src/config.rs b/crates/fastsecdec-cli/src/config.rs
+index 3f941ab..1156e82 100644
+--- a/crates/fastsecdec-cli/src/config.rs
++++ b/crates/fastsecdec-cli/src/config.rs
+@@ -3,0 +4 @@ use fastsecdec::AtomCore;
++use rustred_resources::ResourceLimits;
+@@ -6 +6,0 @@ use std::time::Duration;
+-use symbolica::utils::resources::ResourceLimits;
+diff --git a/crates/fastsecdec-cli/src/generate.rs b/crates/fastsecdec-cli/src/generate.rs
+index 0d604dc..f0181c6 100644
+--- a/crates/fastsecdec-cli/src/generate.rs
++++ b/crates/fastsecdec-cli/src/generate.rs
+@@ -9 +9 @@ use progress::{observe_generation, publish_generation, worker_activity};
+-use symbolica::utils::resources;
++use rustred_resources as resources;
+diff --git a/crates/fastsecdec-cli/src/input.rs b/crates/fastsecdec-cli/src/input.rs
+index c525a99..39617ef 100644
+--- a/crates/fastsecdec-cli/src/input.rs
++++ b/crates/fastsecdec-cli/src/input.rs
+@@ -18 +18 @@ use feynkit_model::resolve_scalar_bindings;
+-use symbolica::utils::resources::{self, ResourceBudget};
++use rustred_resources::{self as resources, ResourceBudget};
+diff --git a/crates/fastsecdec-sectors/Cargo.toml b/crates/fastsecdec-sectors/Cargo.toml
+index e592f66..e738287 100644
+--- a/crates/fastsecdec-sectors/Cargo.toml
++++ b/crates/fastsecdec-sectors/Cargo.toml
+@@ -11,0 +12 @@ portable = ["numerica/integer-malachite", "numerica/float-astro"]
++rustred-resources.workspace = true
+diff --git a/crates/fastsecdec-sectors/src/arithmetic.rs b/crates/fastsecdec-sectors/src/arithmetic.rs
+index 9e5669a..6cc709c 100644
+--- a/crates/fastsecdec-sectors/src/arithmetic.rs
++++ b/crates/fastsecdec-sectors/src/arithmetic.rs
+@@ -10 +10 @@ use numerica::{
+-use symbolica::utils::resources;
++use rustred_resources as resources;
+diff --git a/crates/fastsecdec-sectors/src/cache.rs b/crates/fastsecdec-sectors/src/cache.rs
+index d4c52fa..97ff41e 100644
+--- a/crates/fastsecdec-sectors/src/cache.rs
++++ b/crates/fastsecdec-sectors/src/cache.rs
+@@ -4,0 +5,2 @@ use crate::{
++use rustred_resources as resources;
++use rustred_resources::ResourceBudget;
+@@ -6,2 +7,0 @@ use std::{collections::VecDeque, ops::ControlFlow, sync::Arc};
+-use symbolica::utils::resources;
+-use symbolica::utils::resources::ResourceBudget;
+diff --git a/crates/fastsecdec-sectors/src/cone.rs b/crates/fastsecdec-sectors/src/cone.rs
+index e60553d..fc4ebc5 100644
+--- a/crates/fastsecdec-sectors/src/cone.rs
++++ b/crates/fastsecdec-sectors/src/cone.rs
+@@ -6,0 +7 @@ use crate::{
++use rustred_resources as resources;
+@@ -8 +8,0 @@ use std::collections::{BTreeMap, BTreeSet};
+-use symbolica::utils::resources;
+diff --git a/crates/fastsecdec-sectors/src/decompose.rs b/crates/fastsecdec-sectors/src/decompose.rs
+index 9eb3061..55e7171 100644
+--- a/crates/fastsecdec-sectors/src/decompose.rs
++++ b/crates/fastsecdec-sectors/src/decompose.rs
+@@ -5,0 +6,2 @@ use crate::{
++use rustred_resources as resources;
++use rustred_resources::ResourceBudget;
+@@ -7,2 +8,0 @@ use std::ops::ControlFlow;
+-use symbolica::utils::resources;
+-use symbolica::utils::resources::ResourceBudget;
+diff --git a/crates/fastsecdec-sectors/src/map_validation.rs b/crates/fastsecdec-sectors/src/map_validation.rs
+index e67b118..fb87471 100644
+--- a/crates/fastsecdec-sectors/src/map_validation.rs
++++ b/crates/fastsecdec-sectors/src/map_validation.rs
+@@ -3 +3 @@ use numerica::domains::integer::Integer;
+-use symbolica::utils::resources;
++use rustred_resources as resources;
+diff --git a/crates/fastsecdec-sectors/src/stages.rs b/crates/fastsecdec-sectors/src/stages.rs
+index 8232b04..6ab4530 100644
+--- a/crates/fastsecdec-sectors/src/stages.rs
++++ b/crates/fastsecdec-sectors/src/stages.rs
+@@ -11 +11 @@ use numerica::domains::integer::Integer;
+-use symbolica::utils::resources;
++use rustred_resources as resources;
+diff --git a/crates/fastsecdec-sectors/src/support.rs b/crates/fastsecdec-sectors/src/support.rs
+index 25f68a9..d08f680 100644
+--- a/crates/fastsecdec-sectors/src/support.rs
++++ b/crates/fastsecdec-sectors/src/support.rs
+@@ -6,0 +7 @@ use numerica::domains::integer::Integer;
++use rustred_resources as resources;
+@@ -8 +8,0 @@ use std::collections::BTreeMap;
+-use symbolica::utils::resources;
+diff --git a/crates/fastsecdec-sectors/src/triangulate.rs b/crates/fastsecdec-sectors/src/triangulate.rs
+index d49f879..4f93c16 100644
+--- a/crates/fastsecdec-sectors/src/triangulate.rs
++++ b/crates/fastsecdec-sectors/src/triangulate.rs
+@@ -6,0 +7 @@ use crate::{
++use rustred_resources as resources;
+@@ -8 +8,0 @@ use std::collections::{BTreeMap, BTreeSet};
+-use symbolica::utils::resources;
+diff --git a/crates/fastsecdec-sectors/src/types.rs b/crates/fastsecdec-sectors/src/types.rs
+index 7c68beb..21cbaaf 100644
+--- a/crates/fastsecdec-sectors/src/types.rs
++++ b/crates/fastsecdec-sectors/src/types.rs
+@@ -1,0 +2,2 @@ use numerica::domains::integer::Integer;
++use rustred_resources as resources;
++use rustred_resources::{ResourceLimitError, ResourceLimits};
+@@ -3,2 +4,0 @@ use std::ops::ControlFlow;
+-use symbolica::utils::resources;
+-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
+diff --git a/crates/fastsecdec-sectors/src/work/mod.rs b/crates/fastsecdec-sectors/src/work/mod.rs
+index eaf807b..dd66396 100644
+--- a/crates/fastsecdec-sectors/src/work/mod.rs
++++ b/crates/fastsecdec-sectors/src/work/mod.rs
+@@ -7,0 +8,2 @@ use crate::{stages::ChartData, *};
++use rustred_resources as resources;
++use rustred_resources::ResourceBudget;
+@@ -9,2 +10,0 @@ use std::sync::Arc;
+-use symbolica::utils::resources;
+-use symbolica::utils::resources::ResourceBudget;
+diff --git a/crates/fastsecdec-sectors/tests/resources.rs b/crates/fastsecdec-sectors/tests/resources.rs
+index 7a2f3e4..a44f7a3 100644
+--- a/crates/fastsecdec-sectors/tests/resources.rs
++++ b/crates/fastsecdec-sectors/tests/resources.rs
+@@ -4,0 +5 @@ use fastsecdec_sectors::{
++use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+@@ -10 +10,0 @@ use std::time::Duration;
+-use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+diff --git a/crates/fastsecdec/Cargo.toml b/crates/fastsecdec/Cargo.toml
+index 524e0ec..dd500bf 100644
+--- a/crates/fastsecdec/Cargo.toml
++++ b/crates/fastsecdec/Cargo.toml
+@@ -21,0 +22 @@ portable = [
++rustred-resources.workspace = true
+diff --git a/crates/fastsecdec/src/error.rs b/crates/fastsecdec/src/error.rs
+index a65b05a..3db1195 100644
+--- a/crates/fastsecdec/src/error.rs
++++ b/crates/fastsecdec/src/error.rs
+@@ -4 +4 @@ use feynkit_graph::{DiagramError, EdgeId, IntegralFamilyError};
+-use symbolica::utils::resources::ResourceLimitError;
++use rustred_resources::ResourceLimitError;
+diff --git a/crates/fastsecdec/src/generation/coefficient_first.rs b/crates/fastsecdec/src/generation/coefficient_first.rs
+index 4396f1e..8eb1dbd 100644
+--- a/crates/fastsecdec/src/generation/coefficient_first.rs
++++ b/crates/fastsecdec/src/generation/coefficient_first.rs
+@@ -143 +143 @@ fn notify(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -146 +146 @@ fn notify(
+-            symbolica::utils::resources::checkpoint()?;
++            rustred_resources::checkpoint()?;
+@@ -172 +172 @@ pub(super) fn expand(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -239 +239 @@ pub(super) fn expand(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/coefficient_first/compose.rs b/crates/fastsecdec/src/generation/coefficient_first/compose.rs
+index 0702534..05ea656 100644
+--- a/crates/fastsecdec/src/generation/coefficient_first/compose.rs
++++ b/crates/fastsecdec/src/generation/coefficient_first/compose.rs
+@@ -101 +101 @@ pub(super) fn compose(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -174 +174 @@ pub(super) fn compose(
+-                symbolica::utils::resources::checkpoint()?;
++                rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/coefficient_first/requests.rs b/crates/fastsecdec/src/generation/coefficient_first/requests.rs
+index 37ff738..48cb4bd 100644
+--- a/crates/fastsecdec/src/generation/coefficient_first/requests.rs
++++ b/crates/fastsecdec/src/generation/coefficient_first/requests.rs
+@@ -67 +67 @@ fn poll(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -71 +71 @@ fn poll(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/context.rs b/crates/fastsecdec/src/generation/context.rs
+index e5ac516..9258a62 100644
+--- a/crates/fastsecdec/src/generation/context.rs
++++ b/crates/fastsecdec/src/generation/context.rs
+@@ -169 +169 @@ pub(super) fn emit(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -173 +173 @@ pub(super) fn emit(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/mod.rs b/crates/fastsecdec/src/generation/mod.rs
+index 1613593..c1a07fb 100644
+--- a/crates/fastsecdec/src/generation/mod.rs
++++ b/crates/fastsecdec/src/generation/mod.rs
+@@ -52,0 +53 @@ use geometry::{Geometry, GeometrySource};
++use rustred_resources::{self as resources, ResourceBudget};
+@@ -56 +56,0 @@ use symbolica::atom::Atom;
+-use symbolica::utils::resources::{self, ResourceBudget};
+diff --git a/crates/fastsecdec/src/generation/numerical_dual/native.rs b/crates/fastsecdec/src/generation/numerical_dual/native.rs
+index 20714d2..0025814 100644
+--- a/crates/fastsecdec/src/generation/numerical_dual/native.rs
++++ b/crates/fastsecdec/src/generation/numerical_dual/native.rs
+@@ -26 +26 @@ fn hyperdual(shape: Vec<Vec<usize>>) -> Result<HyperDual<Complex<Rational>>, Ker
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -32 +32 @@ fn hyperdual(shape: Vec<Vec<usize>>) -> Result<HyperDual<Complex<Rational>>, Ker
+-    symbolica::utils::resources::check_allocation(table_bytes.saturating_add(value_bytes))?;
++    rustred_resources::check_allocation(table_bytes.saturating_add(value_bytes))?;
+@@ -34 +34 @@ fn hyperdual(shape: Vec<Vec<usize>>) -> Result<HyperDual<Complex<Rational>>, Ker
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -43 +43 @@ pub(crate) fn build(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -71 +71 @@ pub(crate) fn build(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -116 +116 @@ pub(crate) fn build(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -118 +118 @@ pub(crate) fn build(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -123 +123 @@ pub(crate) fn build(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/numerical_dual/native/cache.rs b/crates/fastsecdec/src/generation/numerical_dual/native/cache.rs
+index 998cd3a..a024bbb 100644
+--- a/crates/fastsecdec/src/generation/numerical_dual/native/cache.rs
++++ b/crates/fastsecdec/src/generation/numerical_dual/native/cache.rs
+@@ -47 +47 @@ impl SourcePrograms {
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -51 +51 @@ impl SourcePrograms {
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -130 +130 @@ fn program(
+-    symbolica::utils::resources::checkpoint()?;
++    rustred_resources::checkpoint()?;
+@@ -138 +138 @@ fn program(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -143 +143 @@ fn program(
+-                    symbolica::utils::resources::checkpoint()?;
++                    rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/numerical_dual/native/cache/tests.rs b/crates/fastsecdec/src/generation/numerical_dual/native/cache/tests.rs
+index 0c260c8..2f50448 100644
+--- a/crates/fastsecdec/src/generation/numerical_dual/native/cache/tests.rs
++++ b/crates/fastsecdec/src/generation/numerical_dual/native/cache/tests.rs
+@@ -329 +329 @@ fn resource_failures_do_not_become_permanent_program_failures() {
+-        Err(symbolica::utils::resources::ResourceLimitError::Memory {
++        Err(rustred_resources::ResourceLimitError::Memory {
+diff --git a/crates/fastsecdec/src/generation/numerical_dual/native/jets.rs b/crates/fastsecdec/src/generation/numerical_dual/native/jets.rs
+index 7f1be81..1d7e9ed 100644
+--- a/crates/fastsecdec/src/generation/numerical_dual/native/jets.rs
++++ b/crates/fastsecdec/src/generation/numerical_dual/native/jets.rs
+@@ -45 +45 @@ impl<'a> Requests<'a> {
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -79 +79 @@ impl<'a> Requests<'a> {
+-            symbolica::utils::resources::checkpoint()?;
++            rustred_resources::checkpoint()?;
+@@ -176 +176 @@ impl<'a> Requests<'a> {
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/numerical_dual/native/jets/shape.rs b/crates/fastsecdec/src/generation/numerical_dual/native/jets/shape.rs
+index b3eb95a..8c6b04d 100644
+--- a/crates/fastsecdec/src/generation/numerical_dual/native/jets/shape.rs
++++ b/crates/fastsecdec/src/generation/numerical_dual/native/jets/shape.rs
+@@ -1,0 +2 @@ use super::{KernelError, compilation};
++use rustred_resources as resources;
+@@ -3 +3,0 @@ use std::collections::BTreeMap;
+-use symbolica::utils::resources;
+@@ -92 +92 @@ mod tests {
+-        use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
++        use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+diff --git a/crates/fastsecdec/src/generation/resource_tests.rs b/crates/fastsecdec/src/generation/resource_tests.rs
+index fb0338c..993c9d9 100644
+--- a/crates/fastsecdec/src/generation/resource_tests.rs
++++ b/crates/fastsecdec/src/generation/resource_tests.rs
+@@ -5,0 +6 @@ use fastsecdec_sectors::SectorError;
++use rustred_resources::{ResourceLimitError, ResourceLimits};
+@@ -11 +11,0 @@ use std::sync::{
+-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
+diff --git a/crates/fastsecdec/src/generation/session.rs b/crates/fastsecdec/src/generation/session.rs
+index 88c7491..ab039ff 100644
+--- a/crates/fastsecdec/src/generation/session.rs
++++ b/crates/fastsecdec/src/generation/session.rs
+@@ -14,0 +15 @@ use fastsecdec_sectors::{
++use rustred_resources::{self as resources, ResourceBudget};
+@@ -21 +21,0 @@ use symbolica::atom::Symbol;
+-use symbolica::utils::resources::{self, ResourceBudget};
+diff --git a/crates/fastsecdec/src/generation/subtraction.rs b/crates/fastsecdec/src/generation/subtraction.rs
+index 641218f..706f10c 100644
+--- a/crates/fastsecdec/src/generation/subtraction.rs
++++ b/crates/fastsecdec/src/generation/subtraction.rs
+@@ -75 +75 @@ pub(super) fn subtract_profiled(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+@@ -79 +79 @@ pub(super) fn subtract_profiled(
+-            symbolica::utils::resources::checkpoint()?;
++            rustred_resources::checkpoint()?;
+@@ -90 +90 @@ pub(super) fn subtract_profiled(
+-                    symbolica::utils::resources::checkpoint()?;
++                    rustred_resources::checkpoint()?;
+@@ -122 +122 @@ pub(super) fn subtract_profiled(
+-                symbolica::utils::resources::checkpoint()?;
++                rustred_resources::checkpoint()?;
+@@ -209 +209 @@ pub(super) fn subtract_profiled(
+-        symbolica::utils::resources::checkpoint()?;
++        rustred_resources::checkpoint()?;
+diff --git a/crates/fastsecdec/src/generation/types.rs b/crates/fastsecdec/src/generation/types.rs
+index e3c54fe..6f96bbc 100644
+--- a/crates/fastsecdec/src/generation/types.rs
++++ b/crates/fastsecdec/src/generation/types.rs
+@@ -1,0 +2 @@ use fastsecdec_sectors::{DecompositionOptions, DecompositionProgress, SectorMap}
++use rustred_resources::{ResourceLimitError, ResourceLimits};
+@@ -5 +5,0 @@ use symbolica::atom::{AliasedAtom, Atom, Symbol};
+-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
+diff --git a/crates/fastsecdec/src/generation/work.rs b/crates/fastsecdec/src/generation/work.rs
+index 59d6b38..b727fb5 100644
+--- a/crates/fastsecdec/src/generation/work.rs
++++ b/crates/fastsecdec/src/generation/work.rs
+@@ -9,0 +10 @@ use fastsecdec_sectors::SectorMap;
++use rustred_resources::{self as resources, ResourceBudget};
+@@ -12 +12,0 @@ use symbolica::atom::Symbol;
+-use symbolica::utils::resources::{self, ResourceBudget};
+diff --git a/crates/fastsecdec/src/input/numerator.rs b/crates/fastsecdec/src/input/numerator.rs
+index 3525d87..036eb81 100644
+--- a/crates/fastsecdec/src/input/numerator.rs
++++ b/crates/fastsecdec/src/input/numerator.rs
+@@ -27,3 +27,3 @@ pub fn contract_numerator(
+-        .multiply(diagram.projector())
+-        .and_then(|tensor| tensor.multiply(diagram.numerator_prefactor()))
+-        .and_then(|tensor| tensor.multiply(&overall))
++        .try_mul(diagram.projector())
++        .and_then(|tensor| tensor.try_mul(diagram.numerator_prefactor()))
++        .and_then(|tensor| tensor.try_mul(&overall))
+diff --git a/crates/fastsecdec/src/kernel/compilation.rs b/crates/fastsecdec/src/kernel/compilation.rs
+index 00b5e7d..58bea89 100644
+--- a/crates/fastsecdec/src/kernel/compilation.rs
++++ b/crates/fastsecdec/src/kernel/compilation.rs
+@@ -8,0 +9 @@ use crate::generation::{GeneratedIntegral, GenerationMetadata};
++use rustred_resources::{self as resources, ResourceBudget};
+@@ -10 +10,0 @@ use std::{collections::HashMap, ops::ControlFlow, time::Instant};
+-use symbolica::utils::resources::{self, ResourceBudget};
+diff --git a/crates/fastsecdec/src/kernel/mod.rs b/crates/fastsecdec/src/kernel/mod.rs
+index ead87b5..3753286 100644
+--- a/crates/fastsecdec/src/kernel/mod.rs
++++ b/crates/fastsecdec/src/kernel/mod.rs
+@@ -52 +52 @@ pub enum KernelError {
+-    Resource(#[from] symbolica::utils::resources::ResourceLimitError),
++    Resource(#[from] rustred_resources::ResourceLimitError),
+diff --git a/crates/fastsecdec/src/parametric/preparation.rs b/crates/fastsecdec/src/parametric/preparation.rs
+index bed0c51..eadcc0a 100644
+--- a/crates/fastsecdec/src/parametric/preparation.rs
++++ b/crates/fastsecdec/src/parametric/preparation.rs
+@@ -7,0 +8 @@ use feynkit_graph::{IntegralFamily, IntegralFamilyError};
++use rustred_resources::{self as resources, ResourceBudget, ResourceLimits};
+@@ -10 +10,0 @@ use symbolica::atom::{Atom, AtomCore};
+-use symbolica::utils::resources::{self, ResourceBudget, ResourceLimits};
+@@ -116 +116 @@ pub fn prepare_family<'a>(
+-/// use symbolica::utils::resources::ResourceLimits;
++/// use rustred_resources::ResourceLimits;
+@@ -191,3 +191,6 @@ fn prepare_family_scoped<'a>(
+-    // The maintained native API takes a concrete work-count ceiling. Resource
+-    // limits remain owned by the enclosing cooperative budget.
+-    let terms = match family.partial_fraction(&signed, max_states.unwrap_or(usize::MAX)) {
++    // FeynKit only enforces the state limit. Check our shared budget at both
++    // boundaries, including before treating a state-limit error as a fallback.
++    resources::checkpoint()?;
++    let terms = family.partial_fraction(&signed, max_states.unwrap_or(usize::MAX));
++    resources::checkpoint()?;
++    let terms = match terms {
+@@ -201 +203,0 @@ fn prepare_family_scoped<'a>(
+-        Err(IntegralFamilyError::Resource(error)) => return Err(error.into()),
+diff --git a/crates/fastsecdec/tests/family_preparation.rs b/crates/fastsecdec/tests/family_preparation.rs
+index fd80c96..2670f27 100644
+--- a/crates/fastsecdec/tests/family_preparation.rs
++++ b/crates/fastsecdec/tests/family_preparation.rs
+@@ -16 +16 @@ use idenso::tensor::SymbolicTensor;
+-use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
++use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+diff --git a/examples/hepkit/gghh_complete.py b/examples/hepkit/gghh_complete.py
+index 067de4b..638310b 100644
+--- a/examples/hepkit/gghh_complete.py
++++ b/examples/hepkit/gghh_complete.py
+@@ -267,2 +267 @@ def _(ShowcaseInput, runtime_ready):
+-            """Restrict particles, never individual vertices of the allowed theory."""
+-            return model.process([21, 21], [25, 25], particle_selection=[6, 21, 25])
++            return model.process([21, 21], [25, 25])
+@@ -295,7 +294,6 @@ def _(ShowcaseInput, runtime_ready):
+-            result = native_process.generate_diagrams(
+-                loops=(1, 2), coupling_orders={"QED": 2}, threads=1,
+-                symmetrize_initial=True, symmetrize_final=True, allow_zero_flow_edges=True,
+-                maximum_bridges=None, self_energy=None, tadpoles=None, zero_snails=None,
+-                numerator_grouping=None,
+-                projector=E("1"), progress=progress,
+-            )
++            result = native_process.amplitude(
++                loops=(1, 2), orders={"QED": 2},
++                restrict=hep.Restrict().only_particles([6, 21, 25]),
++                topology=hep.TopologyRules(zero_flow_edges=True),
++                symmetrize=hep.Symmetrize(initial=True, final_state=True),
++            ).build(projector=E("1"), run=hep.Run(threads=1, progress=progress))
+diff --git a/examples/hepkit/showcase/gghh.py b/examples/hepkit/showcase/gghh.py
+index ce86292..e553440 100644
+--- a/examples/hepkit/showcase/gghh.py
++++ b/examples/hepkit/showcase/gghh.py
+@@ -39,2 +39 @@ def process(model):
+-    """Restrict particles, never individual vertices of the allowed theory."""
+-    return model.process([21, 21], [25, 25], particle_selection=[6, 21, 25])
++    return model.process([21, 21], [25, 25])
+@@ -67,7 +66,6 @@ def catalogue(*, progress="auto"):
+-    result = native_process.generate_diagrams(
+-        loops=(1, 2), coupling_orders={"QED": 2}, threads=1,
+-        symmetrize_initial=True, symmetrize_final=True, allow_zero_flow_edges=True,
+-        maximum_bridges=None, self_energy=None, tadpoles=None, zero_snails=None,
+-        numerator_grouping=None,
+-        projector=E("1"), progress=progress,
+-    )
++    result = native_process.amplitude(
++        loops=(1, 2), orders={"QED": 2},
++        restrict=hep.Restrict().only_particles([6, 21, 25]),
++        topology=hep.TopologyRules(zero_flow_edges=True),
++        symmetrize=hep.Symmetrize(initial=True, final_state=True),
++    ).build(projector=E("1"), run=hep.Run(threads=1, progress=progress))
+diff --git a/examples/hepkit/tests/test_gghh.py b/examples/hepkit/tests/test_gghh.py
+index 7c542a5..f32c842 100644
+--- a/examples/hepkit/tests/test_gghh.py
++++ b/examples/hepkit/tests/test_gghh.py
+@@ -97,2 +97,2 @@ def test_box_preparation_retains_native_gram_symbols_for_later_point_binding(cat
+-    "a9e6965720cd4b9ea5df45dd9033d5f5",  # User-reported graph: two triple-gluon vertices.
+-    "7f3bcf81017ccefefe589f16a4c34ad9",  # Distinct routing with the same tensor obstruction.
++    "f94ffd89caac3900c17d053821bf493a",  # User-reported graph: two triple-gluon vertices.
++    "8f21b61525146e8aefc6c887ae3dcc6c",  # Distinct routing with the same tensor obstruction.
+@@ -101,3 +101,3 @@ def test_triple_gluon_numerators_are_contracted_before_native_parametrization(id
+-    # A physical-field, model-dependency and native-port witness matches these
+-    # current-model IDs to the two reported cases. Keep their cold native
+-    # catalogue boundary and original topology, numerator and geometry checks.
++    # The directed top loop, gluon edges and external particles match the old
++    # a9e69657 and 7f3bcf81 diagrams. The first now exchanges the two identical
++    # Higgs legs under final-state symmetrization.
+diff --git a/examples/hepkit/tests/test_gghh_complete.py b/examples/hepkit/tests/test_gghh_complete.py
+index ae3cce5..073f47b 100644
+--- a/examples/hepkit/tests/test_gghh_complete.py
++++ b/examples/hepkit/tests/test_gghh_complete.py
+@@ -75 +75 @@ def test_complete_notebook_retains_explicit_actions_and_native_citations():
+-    assert {"standard_model", "generate_diagrams", "simplify_algebra",
++    assert {"standard_model", "amplitude", "build", "simplify_algebra",
+@@ -96 +96 @@ def test_copy_only_notebook_starts_without_scientific_work(tmp_path):
+-            "standard_model", "generate_diagrams", "simplify_algebra",
++            "standard_model", "amplitude", "build", "simplify_algebra",
+@@ -105,0 +106,2 @@ def test_copy_only_notebook_starts_without_scientific_work(tmp_path):
++            if name == "build" and not isinstance(getattr(argument, "__self__", None), hepkit.Request):
++                return  # Other libraries also have builders.
+@@ -108,0 +111 @@ def test_copy_only_notebook_starts_without_scientific_work(tmp_path):
++        from symbolica.community import hepkit
+@@ -118 +120,0 @@ def test_copy_only_notebook_starts_without_scientific_work(tmp_path):
+-        from symbolica.community import hepkit
+diff --git a/examples/hepkit/tests/test_notebook_contract.py b/examples/hepkit/tests/test_notebook_contract.py
+index 9be6039..882c2a8 100644
+--- a/examples/hepkit/tests/test_notebook_contract.py
++++ b/examples/hepkit/tests/test_notebook_contract.py
+@@ -20 +20,4 @@ def test_complete_catalogue_native_options_without_vertex_or_topology_filter():
+-    native = NS(generate_diagrams=lambda **kw: received.append(kw) or result)
++    request = NS(build=lambda **kw: received.append(kw) or result)
++    native = NS(amplitude=lambda **kw: received.append(kw) or request)
++    hep = NS(Restrict=lambda: NS(only_particles=lambda particles: {"only_particles": particles}),
++             TopologyRules=dict, Symmetrize=dict, Run=dict)
+@@ -22 +25 @@ def test_complete_catalogue_native_options_without_vertex_or_topology_filter():
+-             "E": lambda value: value, "Catalogue": lambda *args: args}
++             "hep": hep, "E": lambda value: value, "Catalogue": lambda *args: args}
+@@ -26,4 +29,7 @@ def test_complete_catalogue_native_options_without_vertex_or_topology_filter():
+-    assert received == [{"loops": (1, 2), "coupling_orders": {"QED": 2}, "threads": 1,
+-        "symmetrize_initial": True, "symmetrize_final": True, "allow_zero_flow_edges": True,
+-        "maximum_bridges": None, "self_energy": None, "tadpoles": None,
+-        "zero_snails": None, "numerator_grouping": None, "projector": "1", "progress": None}]
++    assert received == [
++        {"loops": (1, 2), "orders": {"QED": 2},
++         "restrict": {"only_particles": [6, 21, 25]},
++         "topology": {"zero_flow_edges": True},
++         "symmetrize": {"initial": True, "final_state": True}},
++        {"projector": "1", "run": {"threads": 1, "progress": None}},
++    ]
+@@ -33 +39 @@ def test_complete_catalogue_native_options_without_vertex_or_topology_filter():
+-    assert kwargs == [(([21, 21], [25, 25]), {"particle_selection": [6, 21, 25]})]
++    assert kwargs == [(([21, 21], [25, 25]), {})]

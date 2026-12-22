@@ -4,6 +4,28 @@ use symbolica_community::stub_info;
 #[path = "stub_gen/compat.rs"]
 mod compat;
 
+// FeynKit's stub feature also registers generic Linnet classes in the global
+// inventory. The renderer's standalone stub matches the display-only module.
+fn renderer_stub() -> std::io::Result<String> {
+    let output = std::process::Command::new("cargo")
+        .args(["metadata", "--locked", "--format-version=1"])
+        .output()?;
+    if !output.status.success() {
+        return Err(std::io::Error::other(String::from_utf8_lossy(
+            &output.stderr,
+        )));
+    }
+    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+    let manifest = metadata["packages"]
+        .as_array()
+        .and_then(|packages| packages.iter().find(|p| p["name"] == "linnet-render-py"))
+        .and_then(|p| p["manifest_path"].as_str())
+        .ok_or_else(|| std::io::Error::other("Missing linnet-render-py manifest"))?;
+    let path = std::path::Path::new(manifest)
+        .with_file_name("python/symbolica/community/graph/__init__.pyi");
+    std::fs::read_to_string(path)
+}
+
 fn main() -> Result<()> {
     let only = match std::env::args().skip(1).collect::<Vec<_>>().as_slice() {
         [] => None,
@@ -45,10 +67,7 @@ fn main() -> Result<()> {
             .ok_or_else(|| {
                 std::io::Error::other("Graph rendering did not register stub metadata")
             })?;
-        write_package(
-            "symbolica.community.graph",
-            &linnet_render_py::canonical_stub()?,
-        )?;
+        write_package("symbolica.community.graph", &renderer_stub()?)?;
     }
     if only.is_none() || only == Some("hepkit") {
         let numerical = stub

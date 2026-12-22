@@ -240,8 +240,7 @@ def _(ShowcaseInput):
 
 
     def gghh_process(model):
-        """Restrict particles, never individual vertices of the allowed theory."""
-        return model.process([21, 21], [25, 25], particle_selection=[6, 21, 25])
+        return model.process([21, 21], [25, 25])
 
 
     @_gghh_dataclass(frozen=True)
@@ -249,7 +248,7 @@ def _(ShowcaseInput):
         model: _gghh_hep.Model
         scalar_values: dict[_gghh_Expression, _gghh_Expression]
         process: _gghh_hep.Process
-        result: _gghh_hep.GenerationResult
+        result: _gghh_hep.BuiltDiagramSet
 
         @property
         def diagrams(self):
@@ -268,12 +267,16 @@ def _(ShowcaseInput):
     def gghh_catalogue(*, progress="auto") -> GGHHCatalogue:
         model, values = gghh_standard_model()
         native_process = gghh_process(model)
-        result = native_process.generate_diagrams(
-            loops=(1, 2), coupling_orders={"QED": 2}, threads=1,
-            symmetrize_initial=True, symmetrize_final=True, allow_zero_flow_edges=False,
-            filter_zero_color=True,
-            numerator_grouping=None,
-            projector=_gghh_E("1"), progress=progress,
+        result = native_process.amplitude(
+            loops=(1, 2), orders={"QED": 2},
+            restrict=_gghh_hep.Restrict().only_particles([6, 21, 25]),
+            topology=_gghh_hep.TopologyRules.amputated(
+                bridges=_gghh_hep.Bridges.one_pi_in_loops(), snails=_gghh_hep.Veto.massless(),
+            ),
+            symmetrize=_gghh_hep.Symmetrize(initial=True, final_state=True),
+        ).build(
+            filter_zero_color=True, projector=_gghh_E("1"),
+            run=_gghh_hep.Run(threads=1, progress=progress),
         )
         if not result.report.completed:
             raise RuntimeError("Native diagram generation did not complete")

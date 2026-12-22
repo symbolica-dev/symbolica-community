@@ -111,7 +111,7 @@ class BoundaryData:
     def verified_digits(self) -> typing.Optional[builtins.int]: ...
     @property
     def provenance(self) -> builtins.str: ...
-    def __new__(cls, point: ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal], values: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], *, verified_digits: typing.Optional[builtins.int] = None, provenance: builtins.str = 'caller supplied') -> BoundaryData: ...
+    def __new__(cls, point: ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal], values: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]], *, verified_digits: typing.Optional[builtins.int] = None, provenance: builtins.str = 'caller supplied') -> BoundaryData: ...
 
 class CalculationCancelled(EvaluationError):
     r"""
@@ -164,7 +164,7 @@ class DifferentialSystem:
     def __new__(cls, variable: Expression, matrix: typing.Sequence[typing.Sequence[Expression]]) -> DifferentialSystem: ...
     def blocks(self) -> builtins.list[builtins.list[builtins.int]]: ...
     def change_basis(self, matrix: typing.Sequence[typing.Sequence[Expression]]) -> DifferentialSystem: ...
-    def transport(self, boundary: BoundaryData, waypoints: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], *, parameters: typing.Optional[typing.Mapping[Expression, ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]]] = None, options: typing.Optional[EvaluationOptions] = None, control: typing.Optional[ComputationControl] = None) -> TransportResult:
+    def transport(self, boundary: BoundaryData, waypoints: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]], *, parameters: typing.Optional[typing.Mapping[Expression, ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]]] = None, options: typing.Optional[EvaluationOptions] = None, control: typing.Optional[ComputationControl] = None) -> TransportResult:
         r"""
         Fixed-precision continuation. Returned diagnostics do not certify a global error bound.
         """
@@ -340,7 +340,7 @@ class HiggsJetAmplitude:
         conflicting declaration names are rejected rather than overwritten.
         """
     def __new__(cls, model: Model, *, control: typing.Optional[ComputationControl] = None) -> HiggsJetAmplitude: ...
-    def evaluate(self, s: Expression, t: Expression, higgs_mass_squared: Expression, w_factors: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], z_factors: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], w_errors: typing.Sequence[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal], z_errors: typing.Sequence[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal], *, parameters: typing.Mapping[Expression, Expression], provenance: builtins.str, digits: builtins.int = 20, guard_digits: builtins.int = 40, control: typing.Optional[ComputationControl] = None) -> AmplitudeResult:
+    def evaluate(self, s: Expression, t: Expression, higgs_mass_squared: Expression, w_factors: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]], z_factors: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]], w_errors: typing.Sequence[Float | builtins.int | builtins.float | decimal.Decimal], z_errors: typing.Sequence[Float | builtins.int | builtins.float | decimal.Decimal], *, parameters: typing.Mapping[Expression, Expression], provenance: builtins.str, digits: builtins.int = 20, guard_digits: builtins.int = 40, control: typing.Optional[ComputationControl] = None) -> AmplitudeResult:
         r"""
         Evaluate normalized W1..W4 and Z1..Z4 form factors and their absolute allowances.
         Model parameters are exact Symbolica expressions; model float defaults are unused.
@@ -527,7 +527,7 @@ class KinematicTransport:
         Construct dY = epsilon sum(M_a dlog(letter_a))Y without dense physical assembly.
         Named square roots retain separate generators and explicit endpoint sheet signs.
         """
-    def add_boundary(self, cache: BoundaryCache, point: typing.Mapping[Expression, Expression], coefficients: typing.Sequence[typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]]], leading: builtins.int, *, verified_digits: builtins.int, comparison_errors: typing.Sequence[typing.Sequence[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], provenance: builtins.str, root_sheets: typing.Optional[typing.Mapping[Expression, builtins.int]] = None) -> TransportResult:
+    def add_boundary(self, cache: BoundaryCache, point: typing.Mapping[Expression, Expression], coefficients: typing.Sequence[typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]]], leading: builtins.int, *, verified_digits: builtins.int, comparison_errors: typing.Sequence[typing.Sequence[Float | builtins.int | builtins.float | decimal.Decimal]], provenance: builtins.str, root_sheets: typing.Optional[typing.Mapping[Expression, builtins.int]] = None) -> TransportResult:
         r"""
         Insert caller-established boundary evidence. Declared accuracy is not certified here.
         Coefficients and absolute error estimates are epsilon-major arrays.
@@ -566,7 +566,7 @@ class LaurentExpansion:
     @property
     def comparison_errors(self) -> builtins.dict[builtins.int, Float]: ...
     @staticmethod
-    def fit(samples: typing.Sequence[Expression], values: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | builtins.str | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | builtins.str | decimal.Decimal, Float | builtins.int | builtins.float | builtins.str | decimal.Decimal]], leading: builtins.int, last: builtins.int, *, working_digits: builtins.int = 80) -> LaurentExpansion:
+    def fit(samples: typing.Sequence[Expression], values: typing.Sequence[ComplexFloat | Float | builtins.int | builtins.float | decimal.Decimal | builtins.complex | tuple[Float | builtins.int | builtins.float | decimal.Decimal, Float | builtins.int | builtins.float | decimal.Decimal]], leading: builtins.int, last: builtins.int, *, working_digits: builtins.int = 80) -> LaurentExpansion:
         r"""
         Polynomial interpolation alone does not certify the fitted coefficients.
         """

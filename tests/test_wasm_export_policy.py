@@ -24,12 +24,20 @@ const names = [
     item => '_RNvNvNtCskbLkFmFuiyt_8__rustred' + item + '1__6___CTOR'),
 ];
 assert.equal(names.length, 14);
+names.push(
+  '_RNvNvNtCscsfP9mDPrg7_18feynkit_kinematics7symbols1__6___CTOR',
+  '_RNvNvNtCscZh1epOLUh2_9linnet_py3dots1_1__6___CTOR',
+  '_RNvNvNtNtCscZh1epOLUh2_9linnet_py5graph8generates0_1__6___CTOR',
+  '_RNvNvNtNtNtCscZh1epOLUh2_9linnet_py5graph8generate9callbackss0_1__6___CTOR',
+);
 assertWasmExports([entry, ...names.map(name => ({{name, kind: 'global'}}))]);
 // Keep the previously admitted spelling and known FeynKit binding namespace.
 assertWasmExports([entry, {{name: names[0].replace('8__rustred', '8_rustred'), kind: 'global'}}]);
 assertWasmExports([entry, {{name: names[0].replace('8__rustred', '15rustred_feynkit'), kind: 'global'}}]);
 for (const rejected of [
   {{name: names[0], kind: 'function'}},
+  {{name: names.at(-1), kind: 'function'}},
+  {{name: names.at(-1).replace('9callbacks', '9unrelated'), kind: 'global'}},
   {{name: names[0].replace('8__rustred', '8_unknown'), kind: 'global'}},
   {{name: names[0].replace('___CTOR', '___OTHER'), kind: 'global'}},
   {{name: names[0] + '_extra', kind: 'global'}},
