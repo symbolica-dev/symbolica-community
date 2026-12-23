@@ -248,6 +248,9 @@ def check_graph(label, packages, nodes, root, *, community, native):
 def check_wheel(wheel):
     with ZipFile(wheel) as archive:
         names = set(archive.namelist())
+        guide = "symbolica/SKILLS.md"
+        assert guide in names, f"{wheel} is missing {guide}"
+        assert archive.read(guide) == (Path("python") / guide).read_bytes(), f"{wheel} has a stale {guide}"
         base = "symbolica/community/hepkit/integration/"
         assert {base + "__init__.py", base + "__init__.pyi", "symbolica/py.typed"} <= names
         source = archive.read(base + "__init__.pyi").decode()
