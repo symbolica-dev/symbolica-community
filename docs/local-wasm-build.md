@@ -4,6 +4,12 @@ WASM wheels are built locally rather than in GitHub Actions. The commands below
 build either the core package or the complete Community package for Pyodide
 314.x (Python 3.14), including the matching resource wheels used by validation.
 
+Both `wasm` and `wasm-core` enable Symbolica’s `wasm_jit` feature. Evaluators
+use SymJIT to compile WebAssembly on first evaluation. Pass
+`jit_compile=False` when creating an evaluator to use the interpreter.
+For hosts that disable dynamic execution, set `SYMBOLICA_DISABLE_WASM_JIT_HOST=1`
+before importing Symbolica.
+
 ## Prerequisites
 
 Use a Linux machine with a native C compiler, an archiver, Rustup, uv, and Node.js

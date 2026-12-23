@@ -272,6 +272,21 @@ with zipfile.ZipFile(wheel_uri.removeprefix("emfs:")) as archive:
 print("Core-only wheel: algebra and integration passed; community packages absent.")
 `);
 }
+// Check both wheels after the optional NumPy import boundary above. A failed
+// WebAssembly compilation would otherwise warn and return interpreted results.
+await pyodide.runPythonAsync(`
+import warnings
+await micropip.install("numpy")
+import numpy as np
+with warnings.catch_warnings():
+    warnings.simplefilter("error", RuntimeWarning)
+    jit_x = S("jit_x")
+    jit_eval = (jit_x**2 + 1).evaluator([jit_x])
+    np.testing.assert_array_equal(jit_eval.evaluate([[2.0], [-3.0]]), [[5.0], [10.0]])
+    jit_eval.jit_compile(True)
+    np.testing.assert_array_equal(jit_eval.evaluate_complex([[1+2j]]), [[-2+4j]])
+print("SymJIT WebAssembly real and complex evaluation passed.")
+`);
 const modulePath = pyodide.runPython("import symbolica.core; symbolica.core.__file__");
 const wasmBytes = pyodide.FS.readFile(modulePath);
 const wasm = await WebAssembly.compile(wasmBytes);

@@ -236,7 +236,9 @@ def check_graph(label, packages, nodes, root, *, community, native):
                     "Vakint resolved outside its declared pin", vakint["source"], declared,
                 )
     if not native:
-        forbidden = (*NATIVE_ONLY, "gmp-mpfr-sys", "rug")
+        assert "wasm_jit" in nodes[symbolica["id"]]["features"], (label, "WebAssembly JIT disabled")
+        singleton(packages, "symjit-wasm")
+        forbidden = (*NATIVE_ONLY, "gmp-mpfr-sys", "rug", "symjit")
         assert not names.intersection(forbidden), (
             label, "native-only crates in browser build", names.intersection(forbidden),
         )

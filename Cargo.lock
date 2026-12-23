@@ -3438,6 +3438,7 @@ dependencies = [
  "smallvec",
  "smartstring",
  "symjit",
+ "symjit-wasm",
  "tinyjson",
  "tracing",
  "tracing-subscriber",
@@ -3576,6 +3577,22 @@ dependencies = [
  "wasmtime-jit-icache-coherence",
  "wide 1.7.1",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "symjit-wasm"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7255ee2188477d4e2f95e047bff93fbdd21778b5f29c1b23d4892338397b7fc1"
+dependencies = [
+ "anyhow",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "spec_math",
+ "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]

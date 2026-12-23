@@ -60,8 +60,10 @@ def browser_graph():
     packages += [package(name, hepkit + "#" + "b" * 40) for name in CHECK.HEPKIT]
     rustred = "git+https://github.com/alphal00p/rustred?branch=main"
     packages += [package(name, rustred + "#" + "c" * 40) for name in CHECK.RUSTRED]
-    packages += [package(name) for name in ("pyo3", "hyperbolica", "symbolica-amflow")]
+    packages += [package(name) for name in ("pyo3", "hyperbolica", "symbolica-amflow", "symjit-wasm")]
     nodes = {p["id"]: {"features": []} for p in packages}
+    kernel = next(p for p in packages if p["name"] == "symbolica")
+    nodes[kernel["id"]]["features"] = ["wasm", "wasm_jit"]
     bridge = next(p for p in packages if p["name"] == "rustred-feynkit")
     nodes[bridge["id"]]["features"] = ["campaign-api", "wasm"]
     flow = next(p for p in packages if p["name"] == "symbolica-amflow")
@@ -118,7 +120,15 @@ def test_browser_rejects_disabled_or_native_automatic_evaluation(features, messa
         CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
 
 
-@pytest.mark.parametrize("name", [*CHECK.NATIVE_ONLY, "gmp-mpfr-sys", "rug"])
+def test_browser_requires_wasm_jit():
+    packages, nodes, root = browser_graph()
+    kernel = next(p for p in packages if p["name"] == "symbolica")
+    nodes[kernel["id"]]["features"].remove("wasm_jit")
+    with pytest.raises(AssertionError, match="WebAssembly JIT disabled"):
+        CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
+
+
+@pytest.mark.parametrize("name", [*CHECK.NATIVE_ONLY, "gmp-mpfr-sys", "rug", "symjit"])
 def test_browser_still_rejects_every_native_only_dependency(name):
     packages, nodes, root = browser_graph()
     packages.append(package(name))

@@ -69,7 +69,7 @@ community = [
 # Keep the system allocator: mimalloc can crash after Python's importing thread exits.
 native = ["hyperbolica?/native", "symbolica/tracing_max_level_info", "symbolica/integer-gmp", "symbolica/float-mpfr", "symbolica/native_code_generation", "spynso3?/native", "linnet-render-py?/native", "feynkit-py?/native", "rustred-feynkit?/native", "symbolica-amflow?/python", "fastsecdec-python?/native"]
 # Use --no-default-features --features wasm-core for the kernel + integration only.
-wasm-core = ["symbolica/wasm"]
+wasm-core = ["symbolica/wasm", "symbolica/wasm_jit"]
 wasm = ["wasm-core", "community", "hyperbolica/wasm", "spynso3/wasm", "linnet-render-py/wasm", "feynkit-py/wasm", "rustred-feynkit/wasm", "one-loop-reduce-python/wasm", "symbolica-amflow/python_wasm", "fastsecdec-python?/portable"]
 python_stubgen = [
     "hyperbolica/python_stubgen",
