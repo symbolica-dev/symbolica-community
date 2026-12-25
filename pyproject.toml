@@ -1,6 +1,7 @@
 [build-system]
-requires = ["maturin>=1.13.2,<2.0"]
-build-backend = "maturin"
+requires = ["maturin>=1.13.2,<2.0", "tomli>=2.0.1; python_version < '3.11'"]
+build-backend = "scripts.wasm_compat.build_backend"
+backend-path = ["."]
 
 [project]
 authors = [
@@ -11,10 +12,10 @@ authors = [
 name = "symbolica"
 description = "Symbolica: a blazing fast computer algebra system, with community extensions"
 keywords = ["math", "algebra", "polynomial", "expression", "manipulation"]
-version = "3.0.3"
+version = "3.1.0"
 readme = "Readme_pypi.md"
 requires-python = ">=3.9"
-dependencies = ["symbolica-fonts==3.0.3", "symbolica-vakint-data==3.0.3; sys_platform != 'emscripten' and sys_platform != 'wasi'", "anywidget>=0.9,<1; sys_platform == 'emscripten'"]
+dependencies = ["symbolica-fonts==3.1.0", "symbolica-vakint-data==3.1.0; sys_platform != 'emscripten' and sys_platform != 'wasi'", "anywidget>=0.9,<1; sys_platform == 'emscripten'"]
 license-files = ["LICENSE", "licenses/*"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",

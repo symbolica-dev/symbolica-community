@@ -105,15 +105,25 @@ def owner(package):
         return package["source"]
     manifest = Path(package["manifest_path"]).resolve()
     assert manifest.parent.parent.name == "crates", (package["name"], manifest)
-    return str(manifest.parent.parent.parent)
+    checkout = manifest.parent.parent.parent
+    if package["name"] == "spenso" and checkout.name == "gammaloop":
+        # Compare the patched crate's original revision with every other FeynKit crate.
+        stamp = staged_source(checkout, "gammaloop")
+        return f'git+{stamp["git"]}?branch=main#{stamp["rev"]}'
+    return str(checkout)
 
 
-def check_staged_source(checkout, name, declared):
+def staged_source(checkout, name):
     base = Path(__file__).resolve().parents[2]
     assert Path(checkout) == base / "dist" / name, (name, checkout)
     stamp = json.loads((Path(checkout) / ".community-source.json").read_text())
     patch = base / "scripts/wasm_compat" / f"{name}.patch"
     assert stamp["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
+    return stamp
+
+
+def check_staged_source(checkout, name, declared):
+    stamp = staged_source(checkout, name)
     assert declared.split("?")[0] == "git+" + stamp["git"], (name, declared, stamp)
     if name == "rustred":
         assert stamp["rev"] == "898609a594170857f23052eca4d3afb7025e147f"
@@ -153,9 +163,9 @@ def check_graph(label, packages, nodes, root, *, community, native):
     )
     source = algebra["numerica"]
     assert source and re.fullmatch(
-        r"git\+https://github.com/symbolica-dev/symbolica\?branch=community#[0-9a-f]{40}",
+        r"git\+https://github.com/symbolica-dev/symbolica\?branch=main#[0-9a-f]{40}",
         source,
-    ), (label, "expected official Symbolica community sources", source)
+    ), (label, "expected official Symbolica main sources", source)
     singleton(packages, "pyo3")
     symbolica = singleton(packages, "symbolica")
     assert "faster_alloc" not in nodes[symbolica["id"]]["features"], "host allocator policy changed"

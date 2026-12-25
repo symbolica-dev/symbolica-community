@@ -11,18 +11,18 @@ sufficient. Ben Ruijl's established identity is `Ben Ruijl <ben@ruijl.ch>`.
 
 ## Feynkit dependency source
 
-Always source Feynkit and its companion workspace crates from the `feynkit`
+Always source Feynkit and its companion workspace crates from the `main`
 branch of `https://github.com/alphal00p/gammaloop`. Use that Git URL and
-`branch = "feynkit"` in published Cargo dependencies and registry patches, and
+`branch = "main"` in published Cargo dependencies and registry patches, and
 commit the exact resolved revision in `Cargo.lock`. Keep these crates on one
 source and revision so their native types and Symbolica kernel remain shared.
 Vakint is a separate dependency with its own independently maintained pin.
 
-Before bumping Feynkit, fetch `origin/feynkit`. Consolidate any required fixes
+Before bumping Feynkit, fetch `origin/main`. Consolidate any required fixes
 from forks or task branches onto that latest head with JJ, rebasing or replaying
 and linearizing commits as necessary. Resolve conflicts while preserving both
 the upstream behavior and required fixes. Run relevant checks, advance and push
-the `feynkit` bookmark to `alphal00p/gammaloop`, then update Community's lockfile
+the `main` bookmark to `alphal00p/gammaloop`, then update Community's lockfile
 and verify the packaged integration. Do not publish a Community dependency on a
 Feynkit fork or a temporary feature branch to avoid consolidation.
 

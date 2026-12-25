@@ -199,7 +199,7 @@ class Float:
     def __str__(self) -> str:
         """Return a decimal display using significant digits appropriate to the precision."""
     def _repr_html_(self) -> str:
-        """Return HTML with the same significant digits as str(self)."""
+        """Return native MathML with the same significant digits as str(self)."""
     def _repr_latex_(self) -> str:
         """Return LaTeX with the same significant digits as str(self), using powers of ten for scientific notation."""
     def _repr_pretty_(self, pretty: Any, cycle: bool) -> None:
@@ -850,7 +850,7 @@ class ComplexFloat:
     def __str__(self) -> str:
         """Return a decimal display using significant digits appropriate to the precision."""
     def _repr_html_(self) -> str:
-        """Return HTML with the same significant digits as str(self)."""
+        """Return native MathML with the same significant digits as str(self)."""
     def _repr_latex_(self) -> str:
         """Return LaTeX preserving each component's displayed precision, using i for the imaginary unit."""
     def _repr_pretty_(self, pretty: Any, cycle: bool) -> None:
@@ -10795,6 +10795,8 @@ class Polynomial:
         print_stats: bool = False,
         *,
         modular: bool = True,
+        certified: bool = False,
+        verification_primes: int = 2,
         use_fglm: bool = False,
     ) -> list[Polynomial]:
         """
@@ -10806,7 +10808,8 @@ class Polynomial:
         If `print_stats=True` intermediate statistics will be printed.
 
         By default, modular F4 checks the reconstructed basis against two
-        fresh random primes. Use `modular=False` for deterministic arithmetic.
+        fresh random primes. For exact results, use `certified=True` for
+        certified modular F4 or `modular=False` for direct rational F4.
 
         Examples
         --------
@@ -10823,6 +10826,8 @@ class Polynomial:
 
         >>> ideal = [E("x^2-y").to_polynomial(), E("x*y-1").to_polynomial()]
         >>> lex = Polynomial.groebner_basis(ideal, grevlex=False, use_fglm=True)
+        >>> checked = Polynomial.groebner_basis(ideal, verification_primes=4)
+        >>> exact = Polynomial.groebner_basis(ideal, certified=True)
         >>> direct = Polynomial.groebner_basis(ideal, modular=False)
 
         Parameters
@@ -10834,8 +10839,13 @@ class Polynomial:
         print_stats: bool
             Whether Groebner basis statistics should be printed during computation.
         modular: bool
-            Use modular F4 with rational reconstruction and probabilistic
-            verification (default). Set `modular=False` for direct rational F4.
+            Use modular F4 by default. Set `modular=False` for direct rational F4.
+        certified: bool
+            Certify each reconstructed F4 batch over the rationals (default False).
+            Ignored when `modular=False`.
+        verification_primes: int
+            Number of fresh primes used for probabilistic verification (default 2).
+            Must be positive. Ignored when `certified=True` or `modular=False`.
         use_fglm: bool
             With `grevlex=False`, compute in grevlex order first and convert
             to lex with FGLM for zero-dimensional systems. If conversion fails,
@@ -15567,6 +15577,34 @@ class RationalPolynomial:
         ----------
         x: Expression | None
             The variable with respect to which to perform the partial-fraction decomposition.
+        """
+
+    @classmethod
+    def interpolate(
+        _cls,
+        x: Expression,
+        sample_points: Sequence[Expression | int],
+        values: Sequence[Expression | int | Polynomial | RationalPolynomial],
+    ) -> RationalPolynomial:
+        """
+        Interpolate a rational function of `x` from exact samples using Thiele's
+        continued fraction. The sample points must be distinct rational numbers.
+        Values may depend on parameters other than `x`.
+
+        The result agrees with every sample. The interpolant can depend on the
+        order of the samples. If a singularity prevents interpolation, try more
+        points or a different order.
+
+        Examples
+        --------
+        >>> x = S("x")
+        >>> f = RationalPolynomial.interpolate(x, [0, 1, 2], [1, N(3)/2, N(5)/3])
+        >>> assert f == ((2*x + 1)/(x + 1)).to_rational_polynomial()
+
+        Raises
+        ------
+        ValueError
+            If the samples are empty, mismatched, invalid or singular.
         """
 
     @overload

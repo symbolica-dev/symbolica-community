@@ -1,0 +1,31 @@
+--- a/crates/spenso/src/algebra/complex/symbolica_traits.rs
++++ b/crates/spenso/src/algebra/complex/symbolica_traits.rs
+@@ -369,5 +368,0 @@
+-
+-    #[inline(always)]
+-    fn conj(&self) -> Self {
+-        Complex::new(self.re.clone(), -self.im.clone())
+-    }
+@@ -385,0 +381,5 @@
++    #[inline(always)]
++    fn conj(&self) -> Self {
++        Complex::new(self.re.clone(), -self.im.clone())
++    }
++
+--- a/crates/spenso/Cargo.toml
++++ b/crates/spenso/Cargo.toml
+@@ -32 +32 @@
+-symbolica-notation = { workspace = true }
++symbolica-notation = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
+@@ -52 +52 @@
+-linnet = { workspace = true, default-features = false, features = ["bincode", "serde"] }
++linnet = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false, features = ["bincode", "serde"] }
+@@ -60 +60 @@
+-spenso-macros = { workspace = true, default-features = false }
++spenso-macros = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
+@@ -64 +64 @@
+-symbolica-utils = { workspace = true, default-features = false, optional = true }
++symbolica-utils = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false, optional = true }
+@@ -75 +75 @@
+-gammaloop-workspace-hack = { version = "0.1", path = "../gammaloop-workspace-hack", optional = true }
++gammaloop-workspace-hack = { version = "0.1", git = "https://github.com/alphal00p/gammaloop", branch = "main", optional = true }

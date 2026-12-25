@@ -12,13 +12,6 @@
 +++ b/src/native/parametric_tests.rs
 @@ -48,0 +49 @@
 +            hidden_poles: Vec::new(),
---- a/src/fixed_series.rs
-+++ b/src/fixed_series.rs
-@@ -100,2 +100,2 @@
--    fn nth(&self, n: Integer) -> C {
--        self.precision().rational(&Rational::from(n))
-+    fn nth(&self, n: impl Into<Integer>) -> C {
-+        self.precision().rational(&Rational::from(n.into()))
 --- a/src/hepkit.rs
 +++ b/src/hepkit.rs
 @@ -388,2 +388,2 @@

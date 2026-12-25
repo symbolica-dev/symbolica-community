@@ -16,8 +16,8 @@ DIST = ROOT / "dist"
 MANIFEST = tomllib.loads((ROOT / "Cargo.toml").read_text())
 DEPS = MANIFEST["dependencies"] | MANIFEST["target"]['cfg(not(target_arch = "wasm32"))']["dependencies"]
 
-# Only the independent Vakint package is patched from GammaLoop. All FeynKit
-# crates, including those used by Vakint, resolve through Cargo's main pin.
+# Spenso needs the Symbolica 3.1 conjugation API. Keep it on FeynKit's
+# locked GammaLoop revision, independently of the Vakint data pin.
 PACKAGES = {
     "rustred": {
         "rustred-feynkit": "crates/rustred-feynkit",
@@ -27,16 +27,25 @@ PACKAGES = {
     },
     "fastsecdec": {"fastsecdec-python": "bindings/python"},
     "rustflow": {"symbolica-amflow": ""},
-    "hyperbolica": {"hyperbolica": ""},
     "one-loop-reduce": {"one-loop-reduce-python": "crates/one-loop-reduce-python"},
     "vakint": {"vakint": "crates/vakint"},
+    "gammaloop": {"spenso": "crates/spenso"},
 }
 RUSTRED = "898609a594170857f23052eca4d3afb7025e147f"
 
 
 def stage(name, packages):
-    dep = DEPS[next(iter(packages))]
-    rev = RUSTRED if name == "rustred" else dep["rev"]
+    if name == "gammaloop":
+        dep = DEPS["feynkit-py"]
+        lock = tomllib.loads((ROOT / "Cargo.lock").read_text())
+        source, = {p["source"] for p in lock["package"] if p["name"] == "feynkit-py"}
+        prefix = f'git+{dep["git"]}?branch={dep["branch"]}#'
+        if not source.startswith(prefix):
+            raise SystemExit(f"Unexpected FeynKit source: {source}")
+        rev = source.removeprefix(prefix)
+    else:
+        dep = DEPS[next(iter(packages))]
+        rev = RUSTRED if name == "rustred" else dep["rev"]
     patch = HERE / f"{name}.patch"
     output = DIST / name
     stamp = {
@@ -53,22 +62,26 @@ def stage(name, packages):
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", repo], check=True)
             subprocess.run(["git", "fetch", "--depth=1", "--no-tags", dep["git"], rev], cwd=repo, check=True)
-            paths = ["Cargo.toml", "crates/vakint"] if name == "vakint" else ["."]
+            paths = ["Cargo.toml", *packages.values()] if name in {"vakint", "gammaloop"} else ["."]
             subprocess.run(["git", "checkout", rev, "--", *paths], cwd=repo, check=True)
             subprocess.run(["git", "apply", "--unidiff-zero", patch], cwd=repo, check=True)
             (repo / ".git").rename(Path(temp) / "git")
             (repo / ".community-source.json").write_text(json.dumps(stamp) + "\n")
             repo.rename(output)
-    lines = [f'[patch."{dep["git"]}"]']
+    lines = []
     for package, suffix in packages.items():
-        path = (output / suffix).relative_to(ROOT)
+        path = (output / suffix).relative_to(ROOT).as_posix()
         lines.append(f'{package} = {{ path = "{path}" }}')
-    return "\n".join(lines)
+    return dep["git"], lines
 
 
 def main():
     DIST.mkdir(exist_ok=True)
-    blocks = [stage(name, packages) for name, packages in PACKAGES.items()]
+    patches = {}
+    for name, packages in PACKAGES.items():
+        url, lines = stage(name, packages)
+        patches.setdefault(url, []).extend(lines)
+    blocks = ["\n".join([f'[patch."{url}"]', *lines]) for url, lines in patches.items()]
     config = ROOT / ".cargo/wasm-compat.toml"
     contents = "\n\n".join(blocks) + "\n"
     if config.exists() and config.read_text() != contents:

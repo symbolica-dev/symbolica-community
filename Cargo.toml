@@ -9,7 +9,7 @@ name = "symbolica_community"
 readme = "Readme.md"
 repository = "https://github.com/benruijl/symbolica-community"
 rust-version = "1.96"
-version = "3.0.3"
+version = "3.1.0"
 exclude = ["dist", "reports/**"]
 
 # Keep this host independent when checked out inside another Rust workspace.
@@ -98,7 +98,7 @@ linnet-render-py = { optional = true, git = "https://github.com/alphal00p/gammal
 feynkit-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false, features = ["ufo"] }
 # Embed the IBP bridge in both hosts so it shares their Symbolica atoms.
 rustred-feynkit = { optional = true, git = "https://github.com/alphal00p/rustred", branch = "main", default-features = false, features = ["campaign-api"] }
-symbolica = { version = "3.0.2", default-features = false, features = ["python_export"] }
+symbolica = { version = "3.1.0", default-features = false, features = ["python_export"] }
 symbolica-integrate = { version = "2.0.2", default-features = false, features = ["compressed-step-metadata"] }
 symbolica-amflow = { optional = true, git = "https://github.com/alphal00p/RustFlow", rev = "b97354ca158a67b343796109a7906295c29ae933", default-features = false, features = ["python_api"] }
 # Tensor bindings split methods across impl blocks on both native and WASM.
@@ -118,9 +118,9 @@ vakint = { optional = true, git = "https://github.com/alphal00p/gammaloop", rev 
 # All community modules share one Symbolica kernel and numeric owners.
 [patch.crates-io]
 # Keep the kernel and numeric types on the same official revision.
-symbolica = { git = "https://github.com/symbolica-dev/symbolica", branch = "community" }
-numerica = { git = "https://github.com/symbolica-dev/symbolica", branch = "community" }
-graphica = { git = "https://github.com/symbolica-dev/symbolica", branch = "community" }
+symbolica = { git = "https://github.com/symbolica-dev/symbolica", branch = "main" }
+numerica = { git = "https://github.com/symbolica-dev/symbolica", branch = "main" }
+graphica = { git = "https://github.com/symbolica-dev/symbolica", branch = "main" }
 symbolica-typst-plugin = { git = "https://github.com/symbolica-dev/symbolica-typst-plugin", rev = "57b7455b37c30f4f87353c0073e49f5225e937ab" }
 # Limit per-module LLVM memory while retaining O3 and ThinLTO.
 [profile.release-performance.package.rustred]

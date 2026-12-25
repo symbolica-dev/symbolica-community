@@ -1,17 +1,15 @@
---- a/crates/rustred-core/src/algebra/matrix/field/traits.rs
-+++ b/crates/rustred-core/src/algebra/matrix/field/traits.rs
-@@ -130,3 +130,3 @@
--    fn nth(&self, value: Integer) -> Coefficient {
--        self.charge_counter(|stats| &mut stats.non_matrix_trait_calls);
--        self.contextual_integer(value)
-+    fn nth(&self, value: impl Into<Integer>) -> Coefficient {
-+        self.charge_counter(|stats| &mut stats.non_matrix_trait_calls);
-+        self.contextual_integer(value.into())
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -43 +43 @@
+-symbolica = { version = "~3.0.0", default-features = false, features = ["tracing_max_level_info", "bincode"] }
++symbolica = { version = "~3.1.0", default-features = false, features = ["tracing_max_level_info", "bincode"] }
 --- a/crates/rustred-core/src/node/childjob/proc.rs
 +++ b/crates/rustred-core/src/node/childjob/proc.rs
 @@ -50,0 +51 @@
 +#[cfg(not(target_arch = "wasm32"))]
-@@ -100,0 +102 @@
+@@ -53,0 +55 @@
++        #[cfg(target_os = "linux")]
+@@ -100,0 +103 @@
 +#[cfg(not(target_arch = "wasm32"))]
 --- a/crates/rustred-core/src/node/auto.rs
 +++ b/crates/rustred-core/src/node/auto.rs
@@ -53,3 +51,21 @@
 +pub const EMBEDDED_SCHEMES: &[(&str, &str)] = &[];
 +
 +#[cfg(not(target_arch = "wasm32"))]
+--- a/crates/rustred-core/src/reduction/ordered_reduction/modular/replay.rs
++++ b/crates/rustred-core/src/reduction/ordered_reduction/modular/replay.rs
+@@ -391,0 +392 @@
++        #[cfg(target_os = "linux")]
+--- a/crates/rustred-core/src/reduction/ordered_reduction/modular/spill.rs
++++ b/crates/rustred-core/src/reduction/ordered_reduction/modular/spill.rs
+@@ -608,0 +609 @@
++        #[cfg(not(target_vendor = "apple"))]
+@@ -814,0 +816,3 @@
++    #[cfg(target_vendor = "apple")]
++    let _ = file;
++    #[cfg(not(target_vendor = "apple"))]
+@@ -834,0 +839 @@
++    #[cfg(not(target_vendor = "apple"))]
+@@ -888,0 +894 @@
++                #[cfg(not(target_vendor = "apple"))]
+@@ -889,0 +896 @@
++                #[cfg(not(target_vendor = "apple"))]

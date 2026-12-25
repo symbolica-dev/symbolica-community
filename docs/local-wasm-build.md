@@ -41,11 +41,13 @@ package's minimum Rust version.
 ## Prepare the pinned dependencies
 
 Run `python scripts/wasm_compat/prepare.py` before using Cargo. This stages
-the pinned RustRed, FastSecDec, RustFlow, Hyperbolica, OneLoop reduction and
+the pinned RustRed, FastSecDec, RustFlow, OneLoop reduction, Spenso and
 Vakint sources under `dist/`, applies the compatibility patches and writes
 an ignored Cargo configuration. The script verifies resolution with
 `cargo metadata --locked`. Symbolica and GammaLoop resolve directly from
-their official `community` and `main` branches at the locked revisions.
+their official `main` branches at the locked revisions. The Spenso patch
+adapts complex conjugation to Symbolica 3.1 and uses the same GammaLoop
+revision as FeynKit. Vakint keeps its independent pin.
 
 RustRed uses the `main` revision pinned in the preparation script.
 FastSecDec uses the December `gammaloop-main` revision, which retains the
