@@ -166,6 +166,16 @@ def test_browser_requires_rustred_with_one_owner_and_portable_features():
         CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
 
 
+def test_rustred_rejects_a_staged_checkout(tmp_path):
+    packages, nodes, root = browser_graph()
+    for package in packages:
+        if package["name"] in CHECK.RUSTRED:
+            package["source"] = None
+            package["manifest_path"] = str(tmp_path / "crates" / package["name"] / "Cargo.toml")
+    with pytest.raises(AssertionError, match="RustRed source differs"):
+        CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
+
+
 def test_duplicate_and_mixed_owners_still_fail():
     packages, nodes, root = browser_graph()
     packages.append(package("symbolica", "git+foreign"))

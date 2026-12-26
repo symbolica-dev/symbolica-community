@@ -40,16 +40,17 @@ package's minimum Rust version.
 
 ## Prepare the pinned dependencies
 
-Run `python scripts/wasm_compat/prepare.py` before using Cargo. This stages
-the pinned RustRed, FastSecDec, RustFlow, OneLoop reduction and
-Vakint sources under `dist/`, applies the compatibility patches and writes
-an ignored Cargo configuration. The script verifies resolution with
-`cargo metadata --locked`. Symbolica and GammaLoop resolve directly from
-their official `main` branches at the locked revisions. Vakint keeps its independent pin.
+Run `python scripts/wasm_compat/prepare.py` before using Cargo. It stages the
+independently pinned Vakint source under `dist/vakint`, applies its compatibility
+patch and writes an ignored Cargo configuration. If an older build left a
+configuration with other patches, move `.cargo/wasm-compat.toml` aside first.
 
-RustRed uses the `main` revision pinned in the preparation script.
-FastSecDec uses the December `gammaloop-main` revision, which retains the
-existing memory and time limits. Use `process.generate_diagrams(loops=...)`
+Cargo resolves Symbolica, GammaLoop and RustRed from their official `main`
+branches at the locked revisions. RustFlow, OneLoop Reduce and FastSecDec
+use explicit Git revisions. The FastSecDec revision comes from its
+`gammaloop-main` integration branch.
+
+Use `process.generate_diagrams(loops=...)`
 for diagrams, `process.amplitude(loops=...)` for their sum, or
 `process.cross_section(loops=...)` for forward-scattering diagrams.
 For reusable generation settings, call `process.amplitude_request(loops=...)`
@@ -112,10 +113,12 @@ python scripts/wasm_compat/check_tables.py "$WASM_OUTDIR"/*-pyemscripten_2026_0_
 python scripts/check_distribution_size.py "$WASM_OUTDIR"/*.whl
 ```
 
-To run the FastSecDec tests on a Community build, use the same runtime and
-the staged checkout.
+To run the FastSecDec tests on a Community build, stage the browser tests
+from the same revision. The test runner patch loads the fonts wheel and
+shared fixtures. It does not change the compiled crates.
 
 ```bash
+python scripts/wasm_compat/prepare.py --fastsecdec-tests
 FASTSECDEC_CHECKOUT="$PWD/dist/fastsecdec" \
   node .github/scripts/test_fastsecdec_pyodide.mjs "$WASM_OUTDIR"
 ```

@@ -894,6 +894,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 [[package]]
 name = "fastsecdec"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/fastSecDec?rev=35fe66c0a1e1a44393201193875ea1c28883a57d#35fe66c0a1e1a44393201193875ea1c28883a57d"
 dependencies = [
  "bincode",
  "blake3",
@@ -917,6 +918,7 @@ dependencies = [
 [[package]]
 name = "fastsecdec-python"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/fastSecDec?rev=35fe66c0a1e1a44393201193875ea1c28883a57d#35fe66c0a1e1a44393201193875ea1c28883a57d"
 dependencies = [
  "fastsecdec",
  "fastsecdec-sectors",
@@ -934,6 +936,7 @@ dependencies = [
 [[package]]
 name = "fastsecdec-qmc"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/fastSecDec?rev=35fe66c0a1e1a44393201193875ea1c28883a57d#35fe66c0a1e1a44393201193875ea1c28883a57d"
 dependencies = [
  "numerica",
  "rand 0.9.5",
@@ -943,6 +946,7 @@ dependencies = [
 [[package]]
 name = "fastsecdec-sectors"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/fastSecDec?rev=35fe66c0a1e1a44393201193875ea1c28883a57d#35fe66c0a1e1a44393201193875ea1c28883a57d"
 dependencies = [
  "numerica",
  "rustred-resources",
@@ -2137,6 +2141,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 [[package]]
 name = "one-loop-reduce"
 version = "0.1.0"
+source = "git+https://github.com/lcnbr/one-loop-reduce?rev=f3ef9aa87d9e4ddd74358cc57863c070acc86271#f3ef9aa87d9e4ddd74358cc57863c070acc86271"
 dependencies = [
  "feynkit-graph",
  "feynkit-kinematics",
@@ -2148,6 +2153,7 @@ dependencies = [
 [[package]]
 name = "one-loop-reduce-python"
 version = "0.1.0"
+source = "git+https://github.com/lcnbr/one-loop-reduce?rev=f3ef9aa87d9e4ddd74358cc57863c070acc86271#f3ef9aa87d9e4ddd74358cc57863c070acc86271"
 dependencies = [
  "feynkit-py",
  "one-loop-reduce",
@@ -2865,6 +2871,7 @@ dependencies = [
 [[package]]
 name = "rustred"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "bincode",
  "blake3",
@@ -2887,6 +2894,7 @@ dependencies = [
 [[package]]
 name = "rustred-app"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "bincode",
  "blake3",
@@ -2902,6 +2910,7 @@ dependencies = [
 [[package]]
 name = "rustred-campaign-contract"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "blake3",
  "serde",
@@ -2911,6 +2920,7 @@ dependencies = [
 [[package]]
 name = "rustred-feynkit"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "pyo3",
  "rustred",
@@ -2921,10 +2931,12 @@ dependencies = [
 [[package]]
 name = "rustred-order"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 
 [[package]]
 name = "rustred-python"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "pyo3",
  "rustred-app",
@@ -2935,6 +2947,7 @@ dependencies = [
 [[package]]
 name = "rustred-resources"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "bincode",
  "serde",
@@ -2943,6 +2956,7 @@ dependencies = [
 [[package]]
 name = "rustred-topology"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/rustred?branch=main#ec242498f52dd9a398da789368c29492fc056c83"
 dependencies = [
  "graphica",
  "serde",
@@ -3440,6 +3454,7 @@ dependencies = [
 [[package]]
 name = "symbolica-amflow"
 version = "0.1.0"
+source = "git+https://github.com/alphal00p/RustFlow?rev=763ed9e2c881c1c3fdffdb3e4f9f71a7d7269332#763ed9e2c881c1c3fdffdb3e4f9f71a7d7269332"
 dependencies = [
  "ahash 0.8.12",
  "bincode",
@@ -3452,6 +3467,7 @@ dependencies = [
  "feynkit-py",
  "feynkit-tensor",
  "idenso",
+ "libc",
  "linnet",
  "pyo3",
  "pyo3-stub-gen",
@@ -3460,6 +3476,7 @@ dependencies = [
  "rustred",
  "serde",
  "serde_json",
+ "sha2",
  "spenso",
  "symbolica",
  "thiserror",

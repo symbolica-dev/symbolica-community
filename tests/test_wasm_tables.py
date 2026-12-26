@@ -1,5 +1,6 @@
 """Guard against shipping reduction data separately or inside the WASM module."""
 
+import json
 from zipfile import ZipFile
 
 import pytest
@@ -9,7 +10,16 @@ from scripts.wasm_compat import check_tables
 
 @pytest.fixture
 def tables(tmp_path, monkeypatch):
-    monkeypatch.setattr(check_tables, "DIST", tmp_path)
+    packages = [
+        {"name": name, "manifest_path": str(tmp_path / path / "Cargo.toml")}
+        for name, path in (
+            ("rustred", "rustred/crates/rustred-core"),
+            ("vakint", "vakint/crates/vakint"),
+            ("fastsecdec-qmc", "fastsecdec/crates/fastsecdec-qmc"),
+        )
+    ]
+    monkeypatch.setattr(check_tables.subprocess, "check_output",
+                        lambda *args, **kwargs: json.dumps({"packages": packages}))
     for path, payload in (
         ("rustred/crates/rustred-core/src/propagator/schemes/scheme.json", b"a" * 1024),
         ("vakint/crates/vakint/data/rustred/unit.rrbin", b"b" * 1024),

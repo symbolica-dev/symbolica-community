@@ -27,7 +27,7 @@ jobs:
           python -m pip install maturin==1.15.0 pytest 'marimo>=0.25.1,<0.26'
       - name: Prepare pinned compatibility patches
         run: python scripts/wasm_compat/prepare.py
-      - name: Check staged dependency identities and locate maintained tests
+      - name: Check published dependency identities and locate maintained tests
         run: |
           cargo metadata --locked --format-version 1 > "$RUNNER_TEMP/fastsecdec-metadata.json"
           python - "$RUNNER_TEMP/fastsecdec-metadata.json" <<'PYTHON'
@@ -42,7 +42,7 @@ jobs:
           packages = [package for package in metadata["packages"] if package["name"] == "fastsecdec-python"]
           assert len(packages) == 1, "Expected one FastSecDec binding owner"
           bindings = Path(packages[0]["manifest_path"]).parent
-          subprocess.run([sys.executable, str(bindings / "scripts/check_dependencies.py"), str(metadata_path), "native", "--allow-local-fastsecdec"], check=True)
+          subprocess.run([sys.executable, str(bindings / "scripts/check_dependencies.py"), str(metadata_path), "native"], check=True)
           with open(os.environ["GITHUB_ENV"], "a") as environment:
               environment.write(f"FASTSECDEC_BINDINGS={bindings}\n")
           PYTHON

@@ -115,10 +115,7 @@ def check_staged_source(checkout, name, declared):
     patch = base / "scripts/wasm_compat" / f"{name}.patch"
     assert stamp["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
     assert declared.split("?")[0] == "git+" + stamp["git"], (name, declared, stamp)
-    if name == "rustred":
-        assert stamp["rev"] == "898609a594170857f23052eca4d3afb7025e147f"
-    else:
-        assert declared.endswith("?rev=" + stamp["rev"]), (name, declared, stamp)
+    assert declared.endswith("?rev=" + stamp["rev"]), (name, declared, stamp)
 
 
 def declared_source(root, name):
@@ -198,12 +195,9 @@ def check_graph(label, packages, nodes, root, *, community, native):
         reducer_source = next(iter(reducers))
         declared = declared_source(root, "rustred-feynkit")
         assert declared == "git+https://github.com/alphal00p/rustred?branch=main", declared
-        if reducer_source.startswith("git+"):
-            assert re.fullmatch(re.escape(declared) + r"#[0-9a-f]{40}", reducer_source), (
-                label, "RustRed source differs from host declaration", reducer_source,
-            )
-        else:
-            check_staged_source(reducer_source, "rustred", declared)
+        assert re.fullmatch(re.escape(declared) + r"#[0-9a-f]{40}", reducer_source), (
+            label, "RustRed source differs from host declaration", reducer_source,
+        )
         bridge = singleton(packages, "rustred-feynkit")
         assert "campaign-api" in nodes[bridge["id"]]["features"], "RustRed campaign API disabled"
         for name in RUSTRED:

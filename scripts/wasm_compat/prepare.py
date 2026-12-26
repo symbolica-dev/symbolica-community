@@ -1,10 +1,12 @@
-"""Stage pinned upstream sources with the compatibility patches for this local build."""
+"""Stage the pinned Vakint source and optional FastSecDec browser tests."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import tempfile
+
 try:
     import tomllib
 except ModuleNotFoundError:
@@ -16,26 +18,9 @@ DIST = ROOT / "dist"
 MANIFEST = tomllib.loads((ROOT / "Cargo.toml").read_text())
 DEPS = MANIFEST["dependencies"] | MANIFEST["target"]['cfg(not(target_arch = "wasm32"))']["dependencies"]
 
-# Only the independent Vakint package is patched from GammaLoop. All FeynKit
-# crates, including those used by Vakint, resolve through Cargo's main pin.
-PACKAGES = {
-    "rustred": {
-        "rustred-feynkit": "crates/rustred-feynkit",
-        "rustred": "crates/rustred-core",
-        "rustred-app": "crates/rustred-app",
-        "rustred-resources": "crates/rustred-resources",
-    },
-    "fastsecdec": {"fastsecdec-python": "bindings/python"},
-    "rustflow": {"symbolica-amflow": ""},
-    "one-loop-reduce": {"one-loop-reduce-python": "crates/one-loop-reduce-python"},
-    "vakint": {"vakint": "crates/vakint"},
-}
-RUSTRED = "898609a594170857f23052eca4d3afb7025e147f"
 
-
-def stage(name, packages):
-    dep = DEPS[next(iter(packages))]
-    rev = RUSTRED if name == "rustred" else dep["rev"]
+def stage(name, dep, paths):
+    rev = dep["rev"]
     patch = HERE / f"{name}.patch"
     output = DIST / name
     stamp = {
@@ -52,24 +37,29 @@ def stage(name, packages):
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", repo], check=True)
             subprocess.run(["git", "fetch", "--depth=1", "--no-tags", dep["git"], rev], cwd=repo, check=True)
-            paths = ["Cargo.toml", "crates/vakint"] if name == "vakint" else ["."]
             subprocess.run(["git", "checkout", rev, "--", *paths], cwd=repo, check=True)
             subprocess.run(["git", "apply", "--unidiff-zero", patch], cwd=repo, check=True)
             (repo / ".git").rename(Path(temp) / "git")
             (repo / ".community-source.json").write_text(json.dumps(stamp) + "\n")
             repo.rename(output)
-    lines = [f'[patch."{dep["git"]}"]']
-    for package, suffix in packages.items():
-        path = (output / suffix).relative_to(ROOT).as_posix()
-        lines.append(f'{package} = {{ path = "{path}" }}')
-    return "\n".join(lines)
+    return output
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fastsecdec-tests", action="store_true",
+                        help="Stage the patched Pyodide test runner separately from Cargo")
+    args = parser.parse_args()
     DIST.mkdir(exist_ok=True)
-    blocks = [stage(name, packages) for name, packages in PACKAGES.items()]
+    # Vakint keeps its independent revision while its companion crates use
+    # GammaLoop main. All other Rust dependencies resolve directly in Cargo.
+    vakint = DEPS["vakint"]
+    checkout = stage("vakint", vakint, ["Cargo.toml", "crates/vakint"])
     config = ROOT / ".cargo/wasm-compat.toml"
-    contents = "\n\n".join(blocks) + "\n"
+    contents = (
+        f'[patch."{vakint["git"]}"]\n'
+        'vakint = { path = "dist/vakint/crates/vakint" }\n'
+    )
     if config.exists() and config.read_text() != contents:
         raise SystemExit(f"Move the existing {config} aside before replacing it.")
     if not config.exists():
@@ -77,11 +67,11 @@ def main():
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version=1"], cwd=ROOT
     ))
-    for name, packages in PACKAGES.items():
-        for package, suffix in packages.items():
-            resolved = [Path(p["manifest_path"]) for p in metadata["packages"] if p["name"] == package]
-            if resolved != [DIST / name / suffix / "Cargo.toml"]:
-                raise SystemExit(f"Expected one staged {package}, found {resolved}")
+    resolved = [Path(p["manifest_path"]) for p in metadata["packages"] if p["name"] == "vakint"]
+    if resolved != [checkout / "crates/vakint/Cargo.toml"]:
+        raise SystemExit(f"Expected one staged vakint, found {resolved}")
+    if args.fastsecdec_tests:
+        stage("fastsecdec", DEPS["fastsecdec-python"], ["bindings/python", "examples/hepkit"])
 
 
 if __name__ == "__main__":

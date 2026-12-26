@@ -1,17 +1,34 @@
 """Check a finished Community wheel for bundled reduction and integration tables."""
 
 import argparse
+import json
+import subprocess
 from pathlib import Path
 from zipfile import ZipFile
 
-DIST = Path(__file__).resolve().parents[2] / "dist"
+ROOT = Path(__file__).resolve().parents[2]
 QMC_BUDGET = 256 * 1024
 
 
+def table_sources():
+    """Find the reference data in the exact crates used by this build."""
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version=1"], cwd=ROOT
+    ))
+    sources = {}
+    for name in ("rustred", "vakint", "fastsecdec-qmc"):
+        matches = [p for p in metadata["packages"] if p["name"] == name]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one {name} package, found {len(matches)}")
+        sources[name] = Path(matches[0]["manifest_path"]).parent
+    return sources
+
+
 def check_tables(wheel):
-    schemes = sorted((DIST / "rustred/crates/rustred-core/src/propagator/schemes").glob("*.json"))
-    reductions = sorted((DIST / "vakint/crates/vakint/data/rustred").rglob("*.rrbin*"))
-    vectors = sorted((DIST / "fastsecdec/crates/fastsecdec-qmc/src/data").glob("*.u64le"))
+    sources = table_sources()
+    schemes = sorted((sources["rustred"] / "src/propagator/schemes").glob("*.json"))
+    reductions = sorted((sources["vakint"] / "data/rustred").rglob("*.rrbin*"))
+    vectors = sorted((sources["fastsecdec-qmc"] / "src/data").glob("*.u64le"))
     if not schemes or not reductions or not vectors:
         raise ValueError("Missing reference tables. Run scripts/wasm_compat/prepare.py first.")
     vector_bytes = sum(path.stat().st_size for path in vectors)

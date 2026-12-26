@@ -89,9 +89,9 @@ python_stubgen = [
 [dependencies]
 symbolica-data = { git = "https://github.com/alphal00p/gammaloop", branch = "main" }
 serde_json = "1"
-fastsecdec-python = { optional = true, git = "https://github.com/alphal00p/fastSecDec", rev = "fcb9a30546d476960496b26a5b223c339696d6e9", default-features = false }
+fastsecdec-python = { optional = true, git = "https://github.com/alphal00p/fastSecDec", rev = "35fe66c0a1e1a44393201193875ea1c28883a57d", default-features = false }
 hyperbolica = { optional = true, git = "https://github.com/lcnbr/hyperbolica", rev = "2e6fe4ef9c715d70f937aca53211793727f819b9", default-features = false, features = ["python"] }
-one-loop-reduce-python = { optional = true, git = "https://github.com/lcnbr/one-loop-reduce", rev = "59ed56a0c5b8822e311c9b4c1066e490db4c1676", default-features = false }
+one-loop-reduce-python = { optional = true, git = "https://github.com/lcnbr/one-loop-reduce", rev = "f3ef9aa87d9e4ddd74358cc57863c070acc86271", default-features = false }
 spynso3 = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
 linnet-render-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
 # Aggregates the cff, generator, graph, tensor, model, and kinematics bindings.
@@ -100,7 +100,7 @@ feynkit-py = { optional = true, git = "https://github.com/alphal00p/gammaloop", 
 rustred-feynkit = { optional = true, git = "https://github.com/alphal00p/rustred", branch = "main", default-features = false, features = ["campaign-api"] }
 symbolica = { version = "3.1.0", default-features = false, features = ["python_export"] }
 symbolica-integrate = { version = "2.0.2", default-features = false, features = ["compressed-step-metadata"] }
-symbolica-amflow = { optional = true, git = "https://github.com/alphal00p/RustFlow", rev = "b97354ca158a67b343796109a7906295c29ae933", default-features = false, features = ["python_api"] }
+symbolica-amflow = { optional = true, git = "https://github.com/alphal00p/RustFlow", rev = "763ed9e2c881c1c3fdffdb3e4f9f71a7d7269332", default-features = false, features = ["python_api"] }
 # Tensor bindings split methods across impl blocks on both native and WASM.
 pyo3 = { version = "0.28", features = ["multiple-pymethods"] }
 pyo3-stub-gen = { version = "0.17", optional = true, default-features = false, features = [
