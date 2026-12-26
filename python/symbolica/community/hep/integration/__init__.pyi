@@ -6,7 +6,10 @@ import decimal
 import os
 import pathlib
 import typing
-from symbolica.community.hepkit import FeynmanDiagram, IntegralFamily, Kinematics, Model
+from symbolica.community.hepkit.diagram import FeynmanDiagram
+from symbolica.community.hepkit.integrals import IntegralFamily
+from symbolica.community.hepkit.kinematics import Kinematics
+from symbolica.community.hepkit.model import Model
 from symbolica.core import ComplexFloat, Expression, Float
 
 automatic_boundary_generation_available: builtins.bool

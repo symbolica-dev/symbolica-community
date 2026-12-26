@@ -109,8 +109,8 @@ try:
             assert min(xs) < cx < max(xs) and min(ys) < cy < max(ys)
     ET.fromstring(model.process([], []).render().to_svg())
     amplitude = process.amplitude(
-        loops=2, topology=hep.TopologyRules.amputated()
-    ).build(run=hep.Run(progress=None)).into_amplitude()
+        loops=2, topology=hep.diagram.TopologyRules.amputated(), run=hep.diagram.Run(progress=None)
+    )
     assert len(amplitude.diagrams) == 48
     assert "<svg" in amplitude._repr_mimebundle_(include=["text/html"])["text/html"]
     diagram = amplitude.diagrams[0]
@@ -118,7 +118,7 @@ try:
     ET.fromstring(
         diagram.render(
             config=graph.RenderSettings(layouts=graph.LayoutSettings(impred_steps=2)),
-            style=hep.DiagramStyle(show_particle=False),
+            style=hep.diagram.DiagramStyle(show_particle=False),
         ).to_svg()
     )
     expression = diagram.numerator_expression()
@@ -126,7 +126,7 @@ try:
     assert "<math" in expression.to_html()
     requires_optional_typst(expression.to_svg)
     # The remaining graph types also render without Typst graph plugins.
-    ET.fromstring(process.render(style=hep.DiagramStyle(show_particle=False)).to_svg())
+    ET.fromstring(process.render(style=hep.diagram.DiagramStyle(show_particle=False)).to_svg())
     network = spenso.TensorNetwork(spenso.TensorExpression(S("direct_svg_test::x") + 2))
     network_view = network.render(config=graph.RenderSettings(title="Native network"))
     assert isinstance(network_view, graph.DiagramView)
@@ -137,12 +137,13 @@ try:
     requires_optional_typst(network.to_linnest)
     scalar = hep.Model.phi3()
     cross = scalar.process(["phi"], ["phi", "phi"]).cross_section(
-        loops=1, topology=hep.TopologyRules(max_vertices=2, self_loops=True)
-    ).build(run=hep.Run(progress=None))[0]
+        loops=1, topology=hep.diagram.TopologyRules(max_vertices=2, self_loops=True),
+        run=hep.diagram.Run(progress=None),
+    ).diagrams[0]
     original = cross.to_json()
     sewn_identities = None
     for split in (False, True):
-        svg = cross.render(style=hep.DiagramStyle(split_initial_state=split)).to_svg()
+        svg = cross.render(style=hep.diagram.DiagramStyle(split_initial_state=split)).to_svg()
         root = ET.fromstring(svg)
         targets = [n for n in root.iter() if "data-linnet-kind" in n.attrib]
         identities = {

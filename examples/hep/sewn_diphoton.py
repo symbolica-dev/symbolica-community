@@ -253,14 +253,8 @@ def _(mo):
 @app.cell
 def _(model, vertices):
     result = model.process(
-        ["e-", "e+"], ["a", "a"], vertex_allow=vertices
-    ).generate_cross_section(
-        loops=1,
-        max_vertices=4,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        ["e-", "e+"], ["a", "a"]
+    ).cross_section(loops=1, max_vertices=4, only_vertices=vertices)
     assert len(result.diagrams) == 2
     return (result,)
 

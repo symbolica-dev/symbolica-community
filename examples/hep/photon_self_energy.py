@@ -80,14 +80,8 @@ def _(mo):
 @app.cell
 def _(S, hep, qed_model, sp):
     _generated = qed_model.process(
-        ["a"], ["a"], vertex_allow=["V_98"]
-    ).generate_diagrams(
-        loops=1,
-        max_vertices=2,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        ["a"], ["a"]
+    ).generate_diagrams(loops=1, max_vertices=2, only_vertices=["V_98"])
     assert len(_generated.diagrams) == 1
     diagram = _generated.diagrams[0]
     D, s = S("D", "s")

@@ -31,7 +31,7 @@ def _(E, S, hep, mo):
     _integral = E("1/(1+x^2)").integrate(S("x"))
     assert _expanded == E("x^8+8*x^7+28*x^6+56*x^5+70*x^4+56*x^3+28*x^2+8*x+1")
     assert _integral == E("atan(x)")
-    assert hep.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (5.0, 3.0, 4.0, 0.0)
+    assert hep.kinematics.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (5.0, 3.0, 4.0, 0.0)
     mo.md(f"""
     # Symbolica Community performance build
 

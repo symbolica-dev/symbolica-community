@@ -6,7 +6,7 @@ from symbolica.community.hepkit import FeynmanDiagram, Model
 
 model = Model(str(Path(__file__).with_name("scalar_phi3.json")))
 process = model.process(["scalar_0"], ["scalar_0", "scalar_0"])
-result = process.generate_diagrams(loops=1, max_vertices=3, allow_self_loops=False)
+result = process.generate_diagrams(loops=1, max_vertices=3, self_loops=False)
 
 diagram: FeynmanDiagram = result[0]
 diagram.validate()

@@ -323,14 +323,8 @@ def _(evaluate_ghost_channel, ghost_model):
         (["g", "g"], ["V_76", "V_36"], 3),
     ):
         _generated = ghost_model.process(
-            ["b", "b~"], _outgoing, vertex_allow=_vertices
-        ).generate_diagrams(
-            loops=0,
-            max_vertices=2,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            ["b", "b~"], _outgoing
+        ).generate_diagrams(loops=0, max_vertices=2, only_vertices=_vertices)
         assert len(_generated.diagrams) == _count
         ghost_generated.append(_generated)
         ghost_results.append(evaluate_ghost_channel(_outgoing, _count, _generated))

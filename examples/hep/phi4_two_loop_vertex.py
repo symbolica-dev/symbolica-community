@@ -256,16 +256,7 @@ def _(mo):
 def _(model, particle):
     vertex_diagrams = (
         model.process([particle] * 2, [particle] * 2)
-        .generate_diagrams(
-            loops=2,
-            max_vertices=3,
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+        .generate_diagrams(loops=2, max_vertices=3, bridges=0)
         .diagrams
     )
     assert len(vertex_diagrams) == 12
@@ -493,13 +484,8 @@ def _(ct_model, particle, project_counterterm_diagram, zero):
         ).generate_diagrams(
             loops=_loops,
             max_vertices=3 if _loops else 1,
-            coupling_orders={"CT": _order},
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
+            orders={"CT": _order},
+            bridges=0,
         )
         vertex_ct_diagrams[_loops] = _result.diagrams
         assert len(_result.diagrams) == (12 if _loops else 1)

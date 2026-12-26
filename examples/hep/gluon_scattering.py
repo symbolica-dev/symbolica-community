@@ -154,10 +154,8 @@ def _(E, Kinematics, Model, S, hep, sp):
     ]
     assert len(vertices) == 2
     generated = model.process(
-        ["g", "g"], ["g", "g"], vertex_allow=vertices
-    ).generate_diagrams(
-        max_vertices=2, maximum_bridges=None, numerator_grouping=None, progress=None
-    )
+        ["g", "g"], ["g", "g"]
+    ).generate_diagrams(loops=0, max_vertices=2, only_vertices=vertices)
     assert len(generated.diagrams) == 4
     kin = (
         Kinematics(D)

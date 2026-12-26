@@ -75,6 +75,14 @@ def browser_graph():
     return packages, nodes, root
 
 
+def test_spenso_must_share_the_locked_gammaloop_revision():
+    packages, nodes, root = browser_graph()
+    spenso = next(p for p in packages if p["name"] == "spenso")
+    spenso["source"] = spenso["source"].split("#")[0] + "#" + "d" * 40
+    with pytest.raises(AssertionError, match="mixed HEPKit owners"):
+        CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
+
+
 @pytest.mark.parametrize("name", CHECK.ALGEBRA)
 def test_algebra_rejects_sources_outside_the_host_declaration(name):
     packages, nodes, root = browser_graph()
@@ -155,19 +163,6 @@ def test_browser_requires_rustred_with_one_owner_and_portable_features():
         CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
     packages.remove(core)
     with pytest.raises(AssertionError, match="rustred"):
-        CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
-
-
-def test_patched_spenso_must_match_feynkit_revision(monkeypatch, tmp_path):
-    packages, nodes, root = browser_graph()
-    spenso = next(p for p in packages if p["name"] == "spenso")
-    spenso["source"] = None
-    spenso["manifest_path"] = str(tmp_path / "gammaloop/crates/spenso/Cargo.toml")
-    stamp = {"git": "https://github.com/alphal00p/gammaloop", "rev": "b" * 40}
-    monkeypatch.setattr(CHECK, "staged_source", lambda checkout, name: stamp)
-    CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
-    stamp["rev"] = "c" * 40
-    with pytest.raises(AssertionError, match="mixed HEPKit owners"):
         CHECK.check_graph("pyodide", packages, nodes, root, community=True, native=False)
 
 

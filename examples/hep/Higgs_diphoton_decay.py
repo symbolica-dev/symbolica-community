@@ -288,14 +288,8 @@ def _(hep, mo):
         in [sorted([top.name, top.antiname, boson.name]) for boson in (higgs, photon)]
     ]
     generated = model.process(
-        [higgs], [photon, photon], vertex_allow=vertices
-    ).generate_diagrams(
-        loops=1,
-        max_vertices=3,
-        maximum_bridges=0,
-        numerator_grouping=None,
-        progress=None,
-    )
+        [higgs], [photon, photon]
+    ).generate_diagrams(loops=1, max_vertices=3, bridges=0, only_vertices=vertices)
     assert len(vertices) == len(generated.diagrams) == 2
     mo.hstack([mo.Html(d.to_html(momenta=True)) for d in generated.diagrams])
     return generated, model, photon, top

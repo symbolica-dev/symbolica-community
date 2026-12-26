@@ -168,10 +168,10 @@ assert widget.page["page_size"] == 100 and widget.page["end"] == 100
 assert preview_value.to_expression() == preview_original
 preview.close()
 from symbolica.community import hepkit as hep
-assert hep.FeynmanDiagram.__module__ == "symbolica.community.hepkit"
+assert hep.FeynmanDiagram.__module__ == "symbolica.community.hepkit.diagram"
 model = hep.Model.from_json(hep_model_json)
 process = model.process(["scalar_0"], ["scalar_0", "scalar_0"])
-generated = process.amplitude(loops=1, topology=hep.TopologyRules.amputated(max_vertices=3, self_loops=False)).build(run=hep.Run(progress=None))
+generated = process.generate_diagrams(loops=1, topology=hep.diagram.TopologyRules.amputated(max_vertices=3, self_loops=False), run=hep.diagram.Run(progress=None))
 assert generated.report.completed and len(generated) > 0
 alignment_members = [member for _ in range(16) for group in generated.groups for member in group.members]
 assert alignment_members and all(0 <= member.diagram < len(generated) for member in alignment_members)
@@ -202,7 +202,7 @@ for item in alignment_reducers:
     assert isinstance(aligned, TensorExpression) and aligned.is_scalar
     assert (aligned.to_expression() - expected).expand() == E("0")
 del alignment_reducers
-assert hep.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (5.0, 3.0, 4.0, 0.0)
+assert hep.kinematics.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (5.0, 3.0, 4.0, 0.0)
 from symbolica.community.hepkit import oneloop
 d, ell, mass = S("oneloop_smoke::d", "oneloop_smoke::ell", "oneloop_smoke::m2")
 kinematics = hep.Kinematics(d, momenta=[ell])

@@ -518,13 +518,8 @@ def _(Kinematics, M, P, evaluate_quark_channel, m, model, s, t, u, vertices):
         _masses = [m**2, (m if _same else M) ** 2] * 2
         _kin = Kinematics.mandelstam([P(i) for i in range(4)], _masses, [s, t, u])
         _generation = model.process(
-            _particle_names[:2], _particle_names[2:], vertex_allow=vertices
-        ).generate_diagrams(
-            max_vertices=2,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            _particle_names[:2], _particle_names[2:]
+        ).generate_diagrams(loops=0, max_vertices=2, only_vertices=vertices)
         assert len(_generation.diagrams) == (2 if _same else 1)
         results[_name] = evaluate_quark_channel(
             _name, _particle_names, _generation, _same, _kin, _masses

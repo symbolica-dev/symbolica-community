@@ -51,13 +51,8 @@ def _():
     import marimo as mo
     from symbolica import E, S
     from symbolica import set_namespace as _set_namespace
-    from symbolica.community.hepkit import (
-        Boost,
-        FourMomentum,
-        Kinematics,
-        Model,
-        ThreeMomentum,
-    )
+    from symbolica.community.hepkit import FourMomentum, Kinematics, Model
+    from symbolica.community.hepkit.kinematics import Boost, ThreeMomentum
     from symbolica.community.tensor import TensorExpression
 
     _set_namespace("polarized_spin")

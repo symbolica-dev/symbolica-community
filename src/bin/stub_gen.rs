@@ -6,7 +6,7 @@ mod compat;
 
 // FeynKit's stub feature also registers generic Linnet classes in the global
 // inventory. The renderer's standalone stub matches the display-only module.
-fn renderer_stub() -> std::io::Result<String> {
+fn graph_stub(package: &str) -> std::io::Result<String> {
     let output = std::process::Command::new("cargo")
         .args(["metadata", "--locked", "--format-version=1"])
         .output()?;
@@ -18,12 +18,37 @@ fn renderer_stub() -> std::io::Result<String> {
     let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
     let manifest = metadata["packages"]
         .as_array()
-        .and_then(|packages| packages.iter().find(|p| p["name"] == "linnet-render-py"))
+        .and_then(|packages| packages.iter().find(|p| p["name"] == package))
         .and_then(|p| p["manifest_path"].as_str())
-        .ok_or_else(|| std::io::Error::other("Missing linnet-render-py manifest"))?;
+        .ok_or_else(|| std::io::Error::other(format!("Missing {package} manifest")))?;
     let path = std::path::Path::new(manifest)
         .with_file_name("python/symbolica/community/graph/__init__.pyi");
     std::fs::read_to_string(path)
+}
+
+// Keep presentation types shared with the public renderer. Preserve explicit
+// aliases such as `Bridges as Bridges` when moving the remaining annotations.
+fn diagram_imports(source: &str) -> String {
+    let mut result = String::new();
+    for line in source.lines() {
+        if let Some(names) = line.strip_prefix("from symbolica.community.graph import ") {
+            let (public, private): (Vec<_>, Vec<_>) = names
+                .split(", ")
+                .partition(|name| matches!(*name, "DiagramView" | "RenderSettings"));
+            for (suffix, names) in [("", public), ("._linnet", private)] {
+                if !names.is_empty() {
+                    result.push_str(&format!(
+                        "from symbolica.community.graph{suffix} import {}\n",
+                        names.join(", ")
+                    ));
+                }
+            }
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    result
 }
 
 fn main() -> Result<()> {
@@ -67,7 +92,10 @@ fn main() -> Result<()> {
             .ok_or_else(|| {
                 std::io::Error::other("Graph rendering did not register stub metadata")
             })?;
-        write_package("symbolica.community.graph", &renderer_stub()?)?;
+        write_package(
+            "symbolica.community.graph",
+            &graph_stub("linnet-render-py")?,
+        )?;
     }
     if only.is_none() || only == Some("hepkit") {
         let numerical = stub
@@ -168,14 +196,50 @@ other : object
     if only == Some("oneloop") {
         return Ok(());
     }
-    let feynkit = feynkit_py::stub_info()?
+    // Generation callbacks and reports use Linnet types without exposing
+    // generic graph constructors in Community's display-only graph package.
+    let linnet = compat::python_39_stub_source(&graph_stub("linnet-py")?);
+    std::fs::write(
+        stub.python_root
+            .join("symbolica/community/graph/_linnet.pyi"),
+        linnet,
+    )?;
+    let mut hepkit = None;
+    let mut feynkit = feynkit_py::stub_info()?;
+    // Upstream stub generation enables linnet-python. Community shares the
+    // graph classes but does not enable the optional diagram conversions.
+    if let Some(diagram) = feynkit
         .modules
-        .remove("symbolica.community.hepkit")
-        .ok_or_else(|| {
-            std::io::Error::other("FeynKit did not register its Python stub inventory")
-        })?;
-    stub.modules.remove("symbolica.community.hepkit");
-    let hepkit = feynkit_py::FeynkitModule::stub_source(&feynkit);
+        .get_mut("symbolica.community.hepkit.diagram")
+    {
+        for class in diagram.class.values_mut() {
+            if class.name == "FeynmanDiagram" {
+                class.getter_setters.shift_remove("linnet_selection");
+                class.methods.shift_remove("to_graph");
+            }
+        }
+    }
+    for file in feynkit_py::stub_files(&feynkit)? {
+        // Leave the domain files to FeynKit's renderer, including on a full run.
+        stub.modules.remove(&file.module);
+        if file.module == "symbolica.community.hepkit" {
+            hepkit = Some(file.source);
+        } else {
+            let source = compat::python_39_stub_source(&file.source);
+            let source = match file.module.as_str() {
+                "symbolica.community.hepkit.diagram" => diagram_imports(&source),
+                // PyO3 returns NotImplemented for other types, as required by
+                // object.__eq__. The generated Rust argument is too narrow.
+                "symbolica.community.hepkit.kinematics" => source.replace(
+                    "def __eq__(self, other: Wavefunction)",
+                    "def __eq__(self, other: builtins.object)",
+                ),
+                _ => source,
+            };
+            std::fs::write(stub.python_root.join(file.path), source)?;
+        }
+    }
+    let hepkit = hepkit.ok_or_else(|| std::io::Error::other("Missing HEPKit package stub"))?;
     if only != Some("hepkit") {
         if let Some(community) = stub.modules.get_mut("symbolica.community") {
             community.submodules.remove("feynkit");

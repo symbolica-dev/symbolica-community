@@ -7,7 +7,8 @@ import symbolica
 import symbolica.community.hepkit
 import symbolica.community.tensor
 import typing
-from symbolica.community.hepkit import FeynmanDiagram, Kinematics
+from symbolica.community.hepkit.diagram import FeynmanDiagram
+from symbolica.community.hepkit.kinematics import Kinematics
 from symbolica.core import Expression
 
 @typing.final

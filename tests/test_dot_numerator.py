@@ -60,9 +60,9 @@ def test_minimal_dot_instantiates_and_simplifies_numerator(model_factory, partic
 
 def test_reapplying_rules_preserves_generated_diagram():
     model = Model.qcd()
-    diagram = model.process(["g"], ["g"], particle_selection=["g"]).generate_diagrams(
+    diagram = model.process(["g"], ["g"]).generate_diagrams(
         loops=1,
-        progress=None,
+        only_particles=["g"],
     )[0]
     restored = FeynmanDiagram.from_dot(model, diagram.to_dot()).apply_feynman_rules()
     assert restored.to_json() == diagram.to_json()

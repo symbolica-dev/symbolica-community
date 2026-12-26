@@ -339,8 +339,8 @@ def _(E, S, Symbol, metric, model, y):
     ]
     assert len(yukawa_vertices) == len(gluon_vertices) == 1
     yukawa_tree_result = model.process(
-        [higgs], [top, top.antiparticle], vertex_allow=yukawa_vertices
-    ).generate_diagrams(max_vertices=1, numerator_grouping=None, progress=None)
+        [higgs], [top, top.antiparticle]
+    ).generate_diagrams(loops=0, max_vertices=1, only_vertices=yukawa_vertices)
     assert len(yukawa_tree_result.diagrams) == 1
     yukawa_tree = yukawa_tree_result.diagrams[0]
     yukawa_tree_kernel = model.expand_couplings(
@@ -368,13 +368,12 @@ def _(mo):
 @app.cell
 def _(gluon, gluon_vertices, higgs, model, yukawa_vertices):
     result = model.process(
-        [higgs], [gluon, gluon], vertex_allow=gluon_vertices + yukawa_vertices
+        [higgs], [gluon, gluon]
     ).generate_diagrams(
         loops=1,
         max_vertices=3,
-        maximum_bridges=0,
-        numerator_grouping=None,
-        progress=None,
+        bridges=0,
+        only_vertices=gluon_vertices + yukawa_vertices,
     )
     assert len(result.diagrams) == 2
     # P0=k1+k2 is incoming Higgs momentum and P1=k1 the first outgoing gluon.

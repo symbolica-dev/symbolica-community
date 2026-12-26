@@ -344,18 +344,31 @@ def test_three_rung_ladder_pages_keep_factorization_and_budgets():
         target.add_edge(i, j, data=21)
     target = target.canonize()[0]
 
-    def accept(graph, completed):
-        if completed < len(graph):
-            return True
+    def accept(view):
+        # The final selection sees only internal vertices. Add the two
+        # external gluons explicitly in the undirected comparison graph.
+        if view.n_vertices != 8 or len(view.edges()) != 11:
+            return False
+        graph = Graph()
+        for _ in range(view.n_vertices):
+            graph.add_node(0)
+        for u, v, field in view.edges():
+            graph.add_edge(u, v, data=abs(field.data.pdg_code))
+        for vertex in range(view.n_vertices):
+            for (state, _), field in view.legs(vertex):
+                leg = len(graph)
+                graph.add_node(-1 if state == "incoming" else 2)
+                graph.add_edge(vertex, leg, data=abs(field.data.pdg_code))
         if len(graph) != 10 or graph.num_edges() != 13:
             return False
-        for edge in range(graph.num_edges()):
-            graph.set_directed(edge, False)
         return graph.canonize()[0] == target
 
     model = Model.qcd()
-    diagram = model.process(["g"], ["g"], vertex_allow=["V_36"]).generate_diagrams(
-        loops=4, max_vertices=8, filter=accept
+    diagram = model.process(["g"], ["g"]).generate_diagrams(
+        loops=4,
+        max_vertices=8,
+        select=accept,
+        only_vertices=["V_36"],
     )[0]
     dimension = S("paging_ladder::D")
     numerator = TensorExpression(

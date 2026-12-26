@@ -100,7 +100,7 @@ def _(hep):
     model = hep.Model.phi3()
     diagram = (
         model.process(["phi"], ["phi", "phi"])
-        .generate_diagrams(loops=1, max_vertices=3, maximum_bridges=0, progress=None)
+        .generate_diagrams(loops=1, max_vertices=3, bridges=0)
         .diagrams[0]
     )
     cff = diagram.integrate_energy(method="cff")

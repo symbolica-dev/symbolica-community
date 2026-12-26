@@ -83,14 +83,8 @@ def _(mo):
 @app.cell
 def _(qcd_model):
     _result = qcd_model.process(
-        ["b", "b~"], ["t", "t~"], vertex_allow=["V_76", "V_137"]
-    ).generate_cross_section(
-        loops=1,
-        max_vertices=4,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        ["b", "b~"], ["t", "t~"]
+    ).cross_section(loops=1, max_vertices=4, only_vertices=["V_76", "V_137"])
     assert len(_result.diagrams) == 1
     qcd_diagram = _result.diagrams[0]
     assert len(qcd_diagram.cuts) == 1

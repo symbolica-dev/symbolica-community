@@ -927,7 +927,7 @@ def select_branch(expression: tuple[_ExpressionInput, ...], replacement_rules: S
 
 import builtins
 import typing
-from symbolica.community.hepkit import IntegralFamily
+from symbolica.community.hepkit.integrals import IntegralFamily
 from symbolica.core import Expression
 
 @typing.final

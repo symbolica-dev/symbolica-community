@@ -17,8 +17,10 @@ def tadpole(*, cut=False):
 
 
 def test_embedded_namespace_keeps_native_types_and_exceptions():
-    native = hep.rustred
+    from symbolica.community.hepkit_native import rustred as native
+
     package = importlib.import_module("symbolica.community.hepkit.rustred")
+    assert hep.rustred is package
     for name in [
         "CandidateGenerationSession", "CandidateArtifact", "RustRedError",
         "TerminalNormalization",

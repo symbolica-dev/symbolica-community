@@ -43,7 +43,7 @@ def test_public_heads_match_typed_tensors_and_generated_momenta():
     amplitude = (
         hep.Model.phi4()
         .process(["phi", "phi"], ["phi", "phi"])
-        .generate_amplitude(max_vertices=1)
+        .amplitude(loops=0, max_vertices=1)
     )
     external_momentum = hep.Kinematics.external_momentum()
     for leg in amplitude.legs:
@@ -119,7 +119,7 @@ def test_electric_charge_uses_vertex_expressions_and_normalization():
     definition["vertex_rules"] = []
     disconnected = hep.Model.from_json(json.dumps(definition))
     assert disconnected.particle("a").electric_charge == 0
-    with pytest.raises(hep.ModelError, match="no supported minimal photon"):
+    with pytest.raises(hep.model.ModelError, match="no supported minimal photon"):
         _ = disconnected.particle("e-").electric_charge
 
     inconsistent = json.loads(model.to_json())
@@ -133,7 +133,7 @@ def test_electric_charge_uses_vertex_expressions_and_normalization():
         if coupling["name"] == up_coupling:
             coupling["expression"] = "2*(" + coupling["expression"] + ")"
     inconsistent = hep.Model.from_json(json.dumps(inconsistent))
-    with pytest.raises(hep.ModelError, match="inconsistent electric charge"):
+    with pytest.raises(hep.model.ModelError, match="inconsistent electric charge"):
         _ = inconsistent.particle("e-").electric_charge
 
 

@@ -80,9 +80,6 @@ def _(adjoint_model, mo):
     symmetric_generated = adjoint_model.process(["H", "H"], ["H"]).generate_diagrams(
         loops=0,
         max_vertices=1,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
     )
     assert len(symmetric_generated.diagrams) == 1
     mo.vstack(

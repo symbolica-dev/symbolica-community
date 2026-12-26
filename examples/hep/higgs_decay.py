@@ -130,7 +130,7 @@ def _(mo):
     mo.md("""
     ## Generate and square the amplitude
 
-    `generate_amplitude()` keeps the diagram weights and aligns the external ports.
+    `amplitude()` keeps the diagram weights and aligns the external ports.
     The native spin and color sums also handle conjugation and fermion orientation.
     """)
     return
@@ -138,9 +138,7 @@ def _(mo):
 
 @app.cell
 def _(model, particles):
-    amplitude = model.process(["H"], particles).generate_amplitude(
-        max_vertices=1, progress=None
-    )
+    amplitude = model.process(["H"], particles).amplitude(loops=0, max_vertices=1)
     assert len(amplitude.diagrams) == 1
     diagram = amplitude.diagrams[0]
     operator = amplitude.expression()

@@ -56,9 +56,12 @@ def _():
 def _():
     model = Model.qcd()
 
-    process = model.process(["g"], ["g"], particle_veto=["u", "c", "s", "t", "b"])
+    process = model.process(["g"], ["g"])
 
-    generation_result = process.generate_diagrams(loops=4)
+    generation_result = process.generate_diagrams(
+        loops=4,
+        exclude_particles=["u", "c", "s", "t", "b"],
+    )
     return generation_result, model, process
 
 

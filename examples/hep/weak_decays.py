@@ -105,9 +105,7 @@ def _(mo):
 @app.cell
 def _(E, channels, model):
     amplitudes = {
-        label: model.process([names[0]], list(names[1:])).generate_amplitude(
-            max_vertices=1, progress=None
-        )
+        label: model.process([names[0]], list(names[1:])).amplitude(loops=0, max_vertices=1)
         for label, (names, _) in channels.items()
     }
     diagrams = {}

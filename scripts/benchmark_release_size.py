@@ -101,7 +101,7 @@ def main(output, cpu=None):
     model = hep.Model.phi3()
     process = model.process(["phi"], ["phi", "phi"])
     generation = process.generate_diagrams(
-        loops=1, max_vertices=3, allow_self_loops=False
+        loops=1, max_vertices=3, self_loops=False
     )
     assert generation.report.completed and len(generation) > 0
     d, k = S("size_bench::d", "size_bench::k")
@@ -122,7 +122,7 @@ def main(output, cpu=None):
         ],
         "tensor_trace_8x8": tensor_trace,
         "generate_one_loop_phi3": lambda: process.generate_diagrams(
-            loops=1, max_vertices=3, allow_self_loops=False
+            loops=1, max_vertices=3, self_loops=False
         ),
         "rustred_finite_reduction": lambda: family.reduce_laporta([[3]], max_depth=1),
     }

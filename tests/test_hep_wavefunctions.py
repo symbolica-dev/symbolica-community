@@ -14,13 +14,13 @@ def minkowski(left, right):
 @pytest.mark.parametrize("mass", [0.0, 4.0])
 def test_vector_states_and_scalar(mass):
     momentum = hep.FourMomentum(math.sqrt(25.0 + mass * mass), 3.0, 0.0, 4.0)
-    helicities = [hep.Helicity.PLUS, hep.Helicity.MINUS]
+    helicities = [hep.kinematics.Helicity.PLUS, hep.kinematics.Helicity.MINUS]
     if mass:
-        helicities.append(hep.Helicity.ZERO)
+        helicities.append(hep.kinematics.Helicity.ZERO)
     for helicity in helicities:
         state = momentum.wavefunction("epsilon", helicity)
-        assert isinstance(state, hep.Wavefunction)
-        assert type(state).__module__ == "symbolica.community.hepkit"
+        assert isinstance(state, hep.kinematics.Wavefunction)
+        assert type(state).__module__ == "symbolica.community.hepkit.kinematics"
         assert len(state) == 4
         assert all(isinstance(c, complex) for c in state.components)
         assert minkowski(momentum.components(), state.components) == pytest.approx(0)
@@ -30,7 +30,7 @@ def test_vector_states_and_scalar(mass):
         copy = state.components
         copy[0] = 123j
         assert state.components[0] != 123j
-    scalar = momentum.wavefunction("scalar", hep.Helicity.ZERO)
+    scalar = momentum.wavefunction("scalar", hep.kinematics.Helicity.ZERO)
     assert scalar.components == [1 + 0j]
     assert scalar.kind == "scalar" and len(scalar) == 1
     assert scalar.bar() == scalar
@@ -38,7 +38,7 @@ def test_vector_states_and_scalar(mass):
 
 @pytest.mark.parametrize("energy", [5.0, math.sqrt(41.0)])
 @pytest.mark.parametrize("kind", ["u", "v"])
-@pytest.mark.parametrize("helicity", [hep.Helicity.PLUS, hep.Helicity.MINUS])
+@pytest.mark.parametrize("helicity", [hep.kinematics.Helicity.PLUS, hep.kinematics.Helicity.MINUS])
 def test_spinor_states_and_adjoint(energy, kind, helicity):
     momentum = hep.FourMomentum(energy, 3.0, 0.0, 4.0)
     state = momentum.wavefunction(kind, helicity)
@@ -54,12 +54,12 @@ def test_spinor_states_and_adjoint(energy, kind, helicity):
 @pytest.mark.parametrize(
     "kind,helicity",
     [
-        ("epsilon", hep.Helicity.ZERO),
-        ("u", hep.Helicity.ZERO),
-        ("scalar", hep.Helicity.PLUS),
-        ("unknown", hep.Helicity.PLUS),
+        ("epsilon", hep.kinematics.Helicity.ZERO),
+        ("u", hep.kinematics.Helicity.ZERO),
+        ("scalar", hep.kinematics.Helicity.PLUS),
+        ("unknown", hep.kinematics.Helicity.PLUS),
     ],
 )
 def test_invalid_state_uses_native_kinematics_error(kind, helicity):
-    with pytest.raises(hep.KinematicsError):
+    with pytest.raises(hep.kinematics.KinematicsError):
         hep.FourMomentum(5, 3, 0, 4).wavefunction(kind, helicity)

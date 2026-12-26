@@ -171,12 +171,7 @@ def _(mo):
 @app.cell
 def _():
     options = {
-        "maximum_bridges": 0,
-        "self_energy": None,
-        "tadpoles": None,
-        "zero_snails": None,
-        "numerator_grouping": None,
-        "progress": None,
+        "bridges": 0,
     }
     return (options,)
 
@@ -530,9 +525,7 @@ def _(
     for _label, _incoming, _count in [("self_energy", 1, 2), ("vertex", 2, 1)]:
         _generated = ct_model.process(
             [particle.name] * _incoming, [particle.name]
-        ).generate_diagrams(
-            loops=0, max_vertices=1, coupling_orders={"CT": 1}, **options
-        )
+        ).generate_diagrams(loops=0, max_vertices=1, orders={"CT": 1}, **options)
         ct_diagrams[_label] = _generated.diagrams
         assert len(_generated.diagrams) == _count
         _amplitude = zero

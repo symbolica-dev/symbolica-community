@@ -112,14 +112,8 @@ def _(mo):
 @app.cell
 def _(S, qcd_model, sp):
     gluon_generated = qcd_model.process(
-        ["b", "b~"], ["g", "g"], vertex_allow=["V_76", "V_36"]
-    ).generate_amplitude(
-        loops=0,
-        max_vertices=2,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        ["b", "b~"], ["g", "g"]
+    ).amplitude(loops=0, max_vertices=2, only_vertices=["V_76", "V_36"])
     assert len(gluon_generated.diagrams) == 3
     ports = S("external_0", "external_1", "external_2", "external_3")
     bra_ports = {port: S(f"bra_{i}") for i, port in enumerate(ports)}

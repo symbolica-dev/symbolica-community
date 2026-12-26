@@ -394,13 +394,8 @@ def _(allowed, evaluate_quark_boson, model):
     generated_channels = {}
     for _boson, _count in (("ghG", 1), ("ghG~", 1), ("g", 3)):
         _generated = model.process(
-            ["b", _boson], ["b", _boson], vertex_allow=allowed
-        ).generate_diagrams(
-            max_vertices=2,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            ["b", _boson], ["b", _boson]
+        ).generate_diagrams(loops=0, max_vertices=2, only_vertices=allowed)
         assert len(_generated.diagrams) == _count
         generated_channels[_boson] = _generated
         results.update(evaluate_quark_boson(_boson, _count, _generated))

@@ -178,12 +178,13 @@ def _(mo):
 @app.cell
 def _(Counter, hep, is_kite):
     model = hep.Model.phi3()
-    generated = model.process(["phi"], ["phi"]).amplitude(
+    generated = model.process(["phi"], ["phi"]).generate_diagrams(
         loops=2,
-        topology=hep.TopologyRules.amputated(
-            bridges=hep.Bridges.at_most(0), max_vertices=4, self_loops=False
+        topology=hep.diagram.TopologyRules.amputated(
+            bridges=hep.diagram.Bridges.at_most(0), max_vertices=4, self_loops=False
         ),
-    ).build(run=hep.Run(threads=1, progress=None))
+        run=hep.diagram.Run(threads=1, progress=None),
+    )
     (diagram,) = [candidate for candidate in generated if is_kite(candidate)]
     edges = sorted(diagram.internal_edges, key=lambda edge: edge.id)
     degrees = Counter(vertex for edge in edges for vertex in (edge.source, edge.target))
@@ -213,7 +214,7 @@ def _(diagram, edges, hep, massive_slots, massless, mo):
                 if massless.value
                 else diagram.subgraph(edges=[edges[i].id for i in massive_slots])
             ),
-            style=hep.DiagramStyle(show_particle=False),
+            style=hep.diagram.DiagramStyle(show_particle=False),
             config=_graph.RenderSettings(
                 title="Massless kite"
                 if massless.value

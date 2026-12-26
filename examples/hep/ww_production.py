@@ -94,10 +94,8 @@ def _(Model):
         if set(_v.particles) <= {"e-", "e+", "a", "Z", "W-", "W+", "ve", "ve~", "H"}
     ]
     generated = model.process(
-        ["e-", "e+"], ["W-", "W+"], vertex_allow=_vertices
-    ).generate_diagrams(
-        max_vertices=2, maximum_bridges=None, numerator_grouping=None, progress=None
-    )
+        ["e-", "e+"], ["W-", "W+"]
+    ).generate_diagrams(loops=0, max_vertices=2, only_vertices=_vertices)
     assert len(generated.diagrams) == 4
     assert {_d.internal_edges[0].particle_name for _d in generated.diagrams} == {
         "a",
@@ -364,7 +362,7 @@ def _(
 ):
     squared = zero
     pair_results = {}
-    _epsilon = sp.TensorName("spenso::epsilon").to_expression()
+    _epsilon = sp.TensorName.levi_civita().to_expression()
     _epsilon_arguments = S("epsilon_arguments___")
     for _left, _left_operator in operators.items():
         for _right, _right_adjoint in adjoints.items():

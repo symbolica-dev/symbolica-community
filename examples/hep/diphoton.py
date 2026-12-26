@@ -73,14 +73,14 @@ def _(Model):
 
 @app.cell
 def _(model):
-    process = model.process(["e-", "e+"], ["a", "a"], vertex_allow=["V_98"])
+    process = model.process(["e-", "e+"], ["a", "a"])
     process
     return (process,)
 
 
 @app.cell
 def _(process):
-    amplitude = process.generate_amplitude()
+    amplitude = process.amplitude(loops=0, only_vertices=["V_98"])
     amplitude
     return (amplitude,)
 

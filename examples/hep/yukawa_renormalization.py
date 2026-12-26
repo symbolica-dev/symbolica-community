@@ -244,7 +244,7 @@ def _(
                 ).generate_diagrams(
                     loops=_loops,
                     max_vertices=len(_incoming) + len(_outgoing) if _loops else 1,
-                    coupling_orders={"CT": 1} if not _loops else None,
+                    orders={"CT": 1} if not _loops else None,
                     **options,
                 )
                 _diagrams[_kind] = _generated.diagrams
@@ -542,12 +542,7 @@ def _(
         D, integrated=[K(0, sp.PortPattern.exact(sp.Representation.mink(D)))]
     )
     options = {
-        "maximum_bridges": 0,
-        "self_energy": None,
-        "tadpoles": None,
-        "zero_snails": None,
-        "numerator_grouping": None,
-        "progress": None,
+        "bridges": 0,
     }
     return family, kinematics, master_pole, options, reducer
 

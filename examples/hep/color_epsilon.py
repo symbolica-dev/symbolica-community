@@ -109,9 +109,6 @@ def _(epsilon_model, mo):
         _generated = epsilon_model.process(_incoming, _outgoing).generate_diagrams(
             loops=0,
             max_vertices=1,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
         )
         assert len(_generated.diagrams) == 1
         epsilon_diagrams.append(_generated.diagrams[0])

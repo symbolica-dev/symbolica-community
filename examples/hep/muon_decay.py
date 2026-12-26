@@ -117,10 +117,8 @@ def _(model):
     ]
     assert len(vertices) == 4
     generated = model.process(
-        ["mu-"], ["e-", "ve~", "vm"], vertex_allow=vertices
-    ).generate_diagrams(
-        max_vertices=2, maximum_bridges=None, numerator_grouping=None, progress=None
-    )
+        ["mu-"], ["e-", "ve~", "vm"]
+    ).generate_diagrams(loops=0, max_vertices=2, only_vertices=vertices)
     assert len(generated.diagrams) == 1
     diagram = generated.diagrams[0]
     assert len(diagram.internal_edges) == 1

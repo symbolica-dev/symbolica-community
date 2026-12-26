@@ -459,8 +459,9 @@ def test_diagram_generated_family_is_reduced_directly():
 
     model = hep.Model(Path(__file__).parents[1] / "examples/hep/scalar_phi3.json")
     diagram = model.process(["scalar_0"], ["scalar_0"]).generate_diagrams(
-        loops=1, max_vertices=2,
-        allow_self_loops=False,
+        loops=1,
+        max_vertices=2,
+        self_loops=False,
     ).diagrams[0]
     family = diagram.integral_family()
     external = family.external_momenta[0]

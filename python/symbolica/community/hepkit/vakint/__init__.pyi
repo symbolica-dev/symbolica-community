@@ -4,7 +4,8 @@
 import builtins
 import symbolica
 import typing
-from symbolica.community.hepkit import FeynmanDiagram, IntegralFamily
+from symbolica.community.hepkit.diagram import FeynmanDiagram
+from symbolica.community.hepkit.integrals import IntegralFamily
 from symbolica.core import Expression
 
 @typing.final

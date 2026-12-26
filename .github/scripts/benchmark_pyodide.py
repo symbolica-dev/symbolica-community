@@ -48,7 +48,7 @@ process = model.process(["scalar_0"], ["scalar_0", "scalar_0"])
 
 
 def generate():
-    result = process.amplitude(loops=1, topology=hep.TopologyRules.amputated(max_vertices=3, self_loops=False)).build(run=hep.Run(progress=None))
+    result = process.generate_diagrams(loops=1, topology=hep.diagram.TopologyRules.amputated(max_vertices=3, self_loops=False), run=hep.diagram.Run(progress=None))
     assert result.report.completed
     return len(result)
 

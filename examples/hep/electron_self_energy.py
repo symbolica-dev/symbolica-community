@@ -215,17 +215,8 @@ def _(mo):
 @app.cell
 def _(electron, model, vertices):
     result = model.process(
-        [electron], [electron], vertex_allow=vertices
-    ).generate_diagrams(
-        loops=1,
-        max_vertices=2,
-        maximum_bridges=0,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        [electron], [electron]
+    ).generate_diagrams(loops=1, max_vertices=2, bridges=0, only_vertices=vertices)
     assert len(result.diagrams) == 1
     diagram = result.diagrams[0]
     return (diagram,)
@@ -307,8 +298,8 @@ def _(bis, electron, index, mink, model, photon, sp, vertices, wave):
     # Both generated e->e and e->gamma e amplitudes have an additional external
     # Wick-ordering factor -1. Establish that sign independently at tree level.
     _tree_result = model.process(
-        [electron], [photon, electron], vertex_allow=vertices
-    ).generate_diagrams(max_vertices=1, numerator_grouping=None, progress=None)
+        [electron], [photon, electron]
+    ).generate_diagrams(loops=0, max_vertices=1, only_vertices=vertices)
     assert len(_tree_result.diagrams) == 1
     tree_diagram = _tree_result.diagrams[0]
     tree_ports = {}

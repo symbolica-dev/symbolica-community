@@ -91,7 +91,7 @@ def prepare(*, observer=None, assets=ASSETS):
     origin = _assets(assets)
     assets = Path(assets)
     model = hep.Model(assets / "model.json")
-    card = hep.ParameterCard.from_json((assets / "parameters.json").read_text())
+    card = hep.model.ParameterCard.from_json((assets / "parameters.json").read_text())
     model = model.with_parameter_card(card)
     scalar_values = model.scalar_bindings(card)
     vertices = [v for v in model.vertex_rules
@@ -99,7 +99,7 @@ def prepare(*, observer=None, assets=ASSETS):
                 in ([-6, 6, 21], [-6, 6, 25])]
     if len(vertices) != 2:
         raise ValueError("The bound SM input no longer has the two expected top vertices")
-    process = model.process([21, 21], [25, 25], vertex_allow=vertices)
+    process = model.process([21, 21], [25, 25])
     events = []
 
     def progress(event):
@@ -108,12 +108,9 @@ def prepare(*, observer=None, assets=ASSETS):
             observer(event)
 
     generated = process.generate_diagrams(
-        loops=2, max_vertices=6, threads=1, allow_self_loops=False,
-        allow_zero_flow_edges=False, symmetrize_initial=False,
-        symmetrize_final=False, symmetrize_left_right=False,
-        symmetrize_external_fermions=False, graph_prefix="FK",
-        numerator_grouping=hep.NumeratorGrouping("none"),
-        numerator_prefactor=E("1"), projector=E("1"), progress=progress,
+        loops=2, max_vertices=6, only_vertices=vertices, self_loops=False,
+        zero_flow_edges=False, name_prefix="FK", prefactor=E("1"), projector=E("1"),
+        run=hep.diagram.Run(threads=1, progress=progress),
     )
     if not generated.report.completed:
         raise ValueError("HEPKit diagram generation did not complete")
@@ -187,7 +184,7 @@ def prepare(*, observer=None, assets=ASSETS):
             if (actual - physical[external[edge]][component]).expand() != E("0"):
                 raise ValueError("Native external routing changed the physical point")
 
-    states = [hep.FourMomentum(150, 0, 0, z).wavefunction("epsilon", hep.Helicity.PLUS)
+    states = [hep.FourMomentum(150, 0, 0, z).wavefunction("epsilon", hep.kinematics.Helicity.PLUS)
               for z in (150, -150)]
     polarizations = [_tensor(f"gghh_data::eps{i}", _components(state)) for i, state in enumerate(states)]
     for index, (state, polarization) in enumerate(zip(states, polarizations)):

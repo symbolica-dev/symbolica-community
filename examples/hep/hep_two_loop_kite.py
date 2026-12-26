@@ -108,12 +108,13 @@ def _(hep, is_kite, mo):
     model = hep.Model.phi3()
     mass = model.particle("phi").mass
     process = model.process(["phi"], ["phi"])
-    generated = process.amplitude(
+    generated = process.generate_diagrams(
         loops=2,
-        topology=hep.TopologyRules.amputated(
-            bridges=hep.Bridges.at_most(0), max_vertices=4, self_loops=False
+        topology=hep.diagram.TopologyRules.amputated(
+            bridges=hep.diagram.Bridges.at_most(0), max_vertices=4, self_loops=False
         ),
-    ).build(run=hep.Run(threads=1, progress=None))
+        run=hep.diagram.Run(threads=1, progress=None),
+    )
 
     (diagram,) = [candidate for candidate in generated if is_kite(candidate)]
     print(f"Generated {len(generated)} diagrams; selected the unique kite topology.")

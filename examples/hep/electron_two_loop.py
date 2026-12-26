@@ -393,15 +393,11 @@ def _(mo):
 
 @app.cell
 def _(qed_model):
-    result = qed_model.process(["e-"], ["e-"], vertex_allow=["V_98"]).generate_diagrams(
+    result = qed_model.process(["e-"], ["e-"]).generate_diagrams(
         loops=2,
         max_vertices=4,
-        maximum_bridges=0,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
+        bridges=0,
+        only_vertices=["V_98"],
     )
     assert len(result.diagrams) == 3
     return (result,)

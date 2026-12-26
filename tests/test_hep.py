@@ -1,4 +1,4 @@
-"""Exercise the flat HEP API against the host's Symbolica kernel."""
+"""Exercise the HEP domain API against the host's Symbolica kernel."""
 
 import ast
 import importlib
@@ -22,34 +22,29 @@ def model():
     return hep.Model(str(MODEL_PATH))
 
 
-def test_flat_namespace_and_stubs():
+def test_domain_namespaces_and_stubs():
     assert hep.__name__ == "symbolica.community.hepkit"
     assert importlib.import_module("symbolica.community.hepkit") is hep
-    for name in (
-        "FeynmanDiagram",
-        "DiagramEdge",
-        "DiagramVertex",
-        "LoopMomentumBasis",
-        "Model",
-        "Particle",
-        "Process",
-        "NumeratorGrouping",
-        "SelfEnergyFilterOptions",
-        "TadpoleFilterOptions",
-        "SnailFilterOptions",
-        "GenerationProgress",
-        "CffRepresentation",
-        "LtdRepresentation",
-        "EnergySurface",
-        "TensorReducer",
-        "FourMomentum",
-        "Wavefunction",
-        "ThreeMomentum",
-        "JetDefinition",
-        "UfoLoader",
-        "FeynkitError",
+    for domain in (
+        "model", "ufo", "diagram", "amplitude", "kinematics",
+        "observables", "energy", "integrals", "tensor",
     ):
-        assert getattr(hep, name).__module__ == "symbolica.community.hepkit"
+        module = importlib.import_module(f"{hep.__name__}.{domain}")
+        assert module is getattr(hep, domain)
+        path = Path(hep.__file__).with_name(f"{domain}.pyi")
+        tree = ast.parse(path.read_text(), feature_version=9)
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and not node.name.startswith("_"):
+                cls = getattr(module, node.name)
+                assert cls.__module__ == module.__name__
+                for method in node.body:
+                    if isinstance(method, ast.FunctionDef):
+                        assert hasattr(cls, method.name), (node.name, method.name)
+    for name in ("Bridges", "Classes"):
+        assert getattr(hep.diagram, name).__module__ == graph.__name__
+    for name in ("Run", "GenerationProgress", "Particle", "CffRepresentation",
+                 "Wavefunction", "ThreeMomentum", "JetDefinition", "DiagramEdge"):
+        assert not hasattr(hep, name)
     assert not hasattr(hep, "initialize_module")
     assert not hasattr(hep, "GenerationOptions")
     classes = {
@@ -65,9 +60,16 @@ def test_flat_namespace_and_stubs():
     for name in sector_shared:
         assert classes.pop(name) is getattr(hep.sector_decomposition, name)
         assert getattr(hep, name).__module__ == "symbolica.community.hepkit.sector_decomposition"
-    assert all(
-        value.__module__ == "symbolica.community.hepkit" for value in classes.values()
-    )
+    for domain, names in {
+        "model": ["Model"], "ufo": ["UfoLoader"],
+        "diagram": ["FeynmanDiagram", "Process"],
+        "amplitude": ["Amplitude", "SquaredAmplitude"],
+        "kinematics": ["FourMomentum", "Kinematics"],
+        "integrals": ["IntegralFamily"], "tensor": ["TensorReducer"],
+    }.items():
+        for name in names:
+            assert classes.pop(name) is getattr(getattr(hep, domain), name)
+    assert all(value.__module__ == hep.__name__ for value in classes.values())
     stub = Path(hep.__file__).with_name("__init__.pyi").read_text()
     stub_ast = ast.parse(stub, feature_version=9)
     declarations = {
@@ -84,6 +86,22 @@ def test_flat_namespace_and_stubs():
     }
     assert sector_shared <= reexports
     assert "symbolica.community.feynkit" not in stub
+
+
+def test_reusable_requests_share_the_public_domain_types():
+    from symbolica.community.hepkit.diagram import (
+        AmplitudeRequest, Bridges, CrossSectionRequest, Process, TopologyRules,
+    )
+
+    process = hep.Model.phi3().process(["phi"], ["phi", "phi"])
+    assert isinstance(process, Process)
+    rules = TopologyRules.amputated(bridges=Bridges.at_most(0))
+    request = process.amplitude_request(loops=1, topology=rules)
+    assert isinstance(request, AmplitudeRequest)
+    assert isinstance(request.process, hep.Process)
+    assert isinstance(process.cross_section_request(loops=1), CrossSectionRequest)
+    assert not hasattr(hep.FeynmanDiagram, "linnet_selection")
+    assert not hasattr(hep.FeynmanDiagram, "to_graph")
 
 
 @pytest.mark.parametrize("module_name", ["symbolica.hep", "symbolica.hepkit"])
@@ -117,7 +135,7 @@ def test_ibp_package_reuses_flat_class_identities():
 def test_generate_diagram_and_cff(model):
     process = model.process(["scalar_0"], ["scalar_0", "scalar_0"])
     generated = process.generate_diagrams(
-        loops=1, max_vertices=3, allow_self_loops=False
+        loops=1, max_vertices=3, self_loops=False
     )
     assert generated.report.completed
     assert len(generated.diagrams) > 0
@@ -136,7 +154,7 @@ def test_generate_diagram_and_cff(model):
     assert restored.name == diagram.name
     assert len(restored.loop_momentum_bases()[0].loop_edges) == 1
     cff = restored.integrate_energy(method="cff")
-    assert isinstance(cff, hep.CffRepresentation)
+    assert isinstance(cff, hep.energy.CffRepresentation)
     assert len(cff) > 0
     assert isinstance(cff.to_expression(), Expression)
     assert diagram.integrate_energy(method="cff").to_expression() == cff.to_expression()
@@ -145,22 +163,21 @@ def test_generate_diagram_and_cff(model):
 def test_generation_keywords_and_empty_results(model):
     incoming, outgoing = ["scalar_0"], ["scalar_0", "scalar_0"]
     process = model.process(incoming, outgoing)
-    kwargs = {"max_vertices": 3, "coupling_orders": {"QCD": 1}}
+    kwargs = {"loops": 0, "max_vertices": 3, "orders": {"QCD": 1}}
     generated = process.generate_diagrams(**kwargs)
     ranged = model.process(incoming, outgoing).generate_diagrams(
-        max_vertices=3,
-        coupling_orders={"QCD": (1, 1)},
+        loops=0, max_vertices=3, orders={"QCD": (1, 1)},
     )
     assert len(generated.diagrams) > 0
     assert [diagram.id for diagram in generated.diagrams] == [
         diagram.id for diagram in ranged.diagrams
     ]
-    assert kwargs["coupling_orders"] == {"QCD": 1}
+    assert kwargs["orders"] == {"QCD": 1}
     for result in (
-        model.process(incoming, outgoing, particle_veto=["scalar_0"]).generate_diagrams(
-            **kwargs
+        model.process(incoming, outgoing).generate_diagrams(
+            exclude_particles=["scalar_0"], **kwargs
         ),
-        process.generate_diagrams(max_vertices=3, coupling_orders={"QCD": 0}),
+        process.generate_diagrams(loops=0, max_vertices=3, orders={"QCD": 0}),
     ):
         assert result.report.completed
         assert len(result.diagrams) == 0
@@ -175,19 +192,19 @@ def test_generation_progress_on_calling_thread(model, threads):
 
     def report(progress):
         assert threading.get_ident() == caller
-        assert isinstance(progress, hep.GenerationProgress)
+        assert isinstance(progress, hep.diagram.GenerationProgress)
         assert progress.completed >= 0
         assert progress.total is None or progress.total >= progress.completed
         events.append(progress)
 
     def generate(callback):
         return process.generate_diagrams(
-            loops=1, threads=threads, max_vertices=3, progress=callback
+            loops=1, max_vertices=3, run=hep.diagram.Run(threads=threads, progress=callback)
         )
 
     result = generate(report)
     assert result.report.completed and len(result.diagrams) > 0
-    assert events and events[-1].stage == "complete"
+    assert events and events[-1].stage == hep.diagram.Stage.Done
 
     def fail(progress):
         raise RuntimeError("progress callback failed")
@@ -272,13 +289,13 @@ def test_tensor_reduction_uses_host_expressions(compose_tensors):
 
 
 def test_kinematics_and_error_types():
-    assert hep.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (
+    assert hep.kinematics.ThreeMomentum(3.0, 4.0, 0.0).on_shell().components() == (
         5.0,
         3.0,
         4.0,
         0.0,
     )
-    jets = hep.JetDefinition.anti_kt(0.4).cluster(
+    jets = hep.kinematics.JetDefinition.anti_kt(0.4).cluster(
         [
             hep.FourMomentum(10.0, 10.0, 0.0, 0.0),
             hep.FourMomentum(5.0, 5.0, 0.0, 0.0),
@@ -287,6 +304,6 @@ def test_kinematics_and_error_types():
     assert len(jets) == 1
     assert jets[0].constituent_indices == [0, 1]
     assert jets[0].momentum.components() == (15.0, 15.0, 0.0, 0.0)
-    with pytest.raises(hep.ModelError) as caught:
+    with pytest.raises(hep.model.ModelError) as caught:
         hep.Model.from_json("{}")
     assert isinstance(caught.value, hep.FeynkitError)

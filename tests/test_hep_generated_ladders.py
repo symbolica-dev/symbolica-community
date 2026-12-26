@@ -11,6 +11,7 @@ from symbolica.community import hepkit as hep
 from symbolica.community import tensor as sp
 
 from examples.hep.generated_ladder_helpers import (
+    ladder_filter,
     project_and_split,
     reduce_color,
 )
@@ -168,7 +169,7 @@ def test_generated_particles_weights_and_color(ladder):
 
 
 @pytest.mark.parametrize("quark", [False, True])
-def test_filter_is_label_independent_and_rejects_crossed_rungs(quark, notebook_helpers):
+def test_filter_is_label_independent_and_rejects_crossed_rungs(quark):
     # A nontrivial relabeling must not affect the topology match.
     order = [7, 4, 9, 2, 8, 1, 5, 0, 6, 3]
     graph = Graph()
@@ -182,9 +183,26 @@ def test_filter_is_label_independent_and_rejects_crossed_rungs(quark, notebook_h
         )
     for i, j in ((0, 8), (4, 9), (1, 7), (2, 6), (3, 5)):
         graph.add_edge(order[i], order[j], data=21)
-    select_ladder = notebook_helpers["ladder_filter"]
-    accept = select_ladder(quark)
-    assert accept(graph, len(graph))
+    accept = ladder_filter(quark)
+
+    def as_view(snapshot):
+        internal = [v for v in range(len(snapshot)) if v not in order[8:]]
+        edges = []
+        legs = [[] for _ in internal]
+        for u, v, _, data in snapshot.edges():
+            field = SimpleNamespace(data=SimpleNamespace(pdg_code=int(str(data))))
+            if u not in internal:
+                u, v = v, u
+            if v in internal:
+                edges.append((internal.index(u), internal.index(v), field))
+            else:
+                state = "incoming" if v == order[8] else "outgoing"
+                legs[internal.index(u)].append(((state, 0), field))
+        return SimpleNamespace(
+            n_vertices=len(internal), edges=lambda: edges, legs=legs.__getitem__
+        )
+
+    assert accept(as_view(graph))
     # Cross two rungs while preserving every vertex degree and particle count.
     crossed = Graph()
     for _, data in graph.nodes():
@@ -195,11 +213,9 @@ def test_filter_is_label_independent_and_rejects_crossed_rungs(quark, notebook_h
         elif {source, target} == {order[2], order[6]}:
             source, target = order[2], order[7]
         crossed.add_edge(source, target, directed=directed, data=data)
-    assert not accept(crossed, len(crossed))
-    # Pruning an unfinished snapshot on a full-graph mismatch would lose ladders.
-    partial = Graph()
-    partial.add_node(-1)
-    assert accept(partial, 0)
+    assert not accept(as_view(crossed))
+    # Only final assignments reach the selection callback.
+    assert not accept(as_view(Graph()))
 
 
 def test_notebook_projects_and_reduces_selected_ladder_without_splitting(ladder):

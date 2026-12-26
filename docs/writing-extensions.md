@@ -39,7 +39,7 @@ with a separately compiled standalone wheel.
 Align shared dependencies and features with Community's [manifest](../Cargo.toml)
 and [lockfile](../Cargo.lock), including the workspace root's Cargo patches.
 Source Feynkit and its companion crates from
-`https://github.com/alphal00p/gammaloop`, `branch = "feynkit"`, at one locked
+`https://github.com/alphal00p/gammaloop`, `branch = "main"`, at one locked
 revision. Keep Symbolica, Numerica, Graphica and PyO3 consistent across components;
 check the resolved graph with `cargo tree -d`.
 

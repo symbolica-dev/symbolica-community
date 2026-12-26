@@ -1,26 +1,40 @@
 # HEP bindings
 
-The GammaLoop `feynkit` branch is bundled through `feynkit-py`. Its public API
-is flat under `symbolica.community.hepkit`, sharing the same Symbolica kernel as
-Spenso and Idenso:
+Community builds `feynkit-py` from GammaLoop’s `main` branch. HEPKit, Spenso
+and Idenso share a single Symbolica kernel. Import the main entry points from
+`symbolica.community.hepkit` and use the domain modules for specialized types.
 
 ```python
-from symbolica.community.hepkit import FeynmanDiagram, Model, TensorReducer
+from symbolica.community import hepkit as hep
+from symbolica.community.hepkit.diagram import Run
+
+model = hep.Model.phi3()
+process = model.process(["phi"], ["phi", "phi"])
+diagrams = process.generate_diagrams(loops=1, max_vertices=3, run=Run(threads=1))
+amplitude = diagrams.to_amplitude()
 ```
 
-| Component | Examples of public classes |
-| --- | --- |
-| `feynkit-graph` | `FeynmanDiagram`, `DiagramEdge`, `DiagramVertex`, `LoopMomentumBasis` |
-| `feynkit-generator` | `Process`, `GenerationResult`, `GenerationProgress` |
-| `feynkit-cff` | `CffRepresentation`, `EnergySurface`, `CffOrientation`, `CrossFreeFamily` |
-| `feynkit-tensor` | `TensorReducer`; reduction methods also live on `FeynmanDiagram` |
-| `feynkit-py` | All of the above, plus models, UFO loading, kinematics, and jet clustering |
-| `hepkit.sector_decomposition` | Native `Integral`, `GeneratedIntegral`, `Kernels`, and caller-stepped `QmcSession` |
+Use `process.amplitude(loops=...)` for the sum directly or
+`process.cross_section(loops=...)` for forward-scattering diagrams. To reuse
+filters or count diagrams before generating them, start with
+`process.amplitude_request(loops=...)` or `process.cross_section_request(loops=...)`.
 
-HEPKit classes and the exception hierarchy use `symbolica.community.hepkit`
-in their Python `__module__` and bundled stubs. Shared graph drawing and style
-types live in `symbolica.community.graph`.
-FastSecDec wrappers use `symbolica.community.hepkit.sector_decomposition`.
+| Domain | Examples of public classes |
+| --- | --- |
+| `hep.model` | `Model`, `Particle`, `ParameterCard` |
+| `hep.ufo` | `UfoLoader`, `LoadedModel` |
+| `hep.diagram` | `Process`, `FeynmanDiagramSet`, `FeynmanDiagram`, `GenerationProgress`, `TopologyRules` |
+| `hep.amplitude` | `Amplitude`, `SquaredAmplitude` |
+| `hep.kinematics` | `Kinematics`, `FourMomentum`, `Helicity`, `JetDefinition` |
+| `hep.observables` | `ObservableEvent`, `ObservableAccumulator` |
+| `hep.energy` | `CffRepresentation`, `LtdRepresentation`, `EnergySurface` |
+| `hep.integrals` | `IntegralFamily` |
+| `hep.tensor` | `TensorReducer` |
+| `hep.sector_decomposition` | `Integral`, `GeneratedIntegral`, `Kernels`, `QmcSession` |
+
+The domain modules own the classes in Python and in the bundled stubs.
+For example, `hep.Process is hep.diagram.Process`. Shared graph drawing and
+style types live in `symbolica.community.graph`.
 
 [DOT editor](dot_editor.py) parses editable DOT text and previews the resulting
 Feynman graph. Its CodeMirror editor highlights DOT syntax and supports multiple
@@ -41,7 +55,7 @@ stability and four spatial integration strategies against OneLOop, and provides
 interactive two- and three-loop graph explorers. It requires NumPy and Matplotlib.
 Use `diagram.integrate_energy(method="cff")` or `method="ltd"`; rendering settings
 come from `symbolica.community.graph`, with particle presentation controlled by
-`hepkit.DiagramStyle`.
+`hepkit.diagram.DiagramStyle`.
 
 FastSecDec notebooks are available here:
 
@@ -87,7 +101,7 @@ Numerical external states use the shared GammaLoop/MadGraph conventions:
 from symbolica.community import hepkit as hep
 
 p = hep.FourMomentum(150.0, 0.0, 0.0, 150.0)
-epsilon = p.wavefunction("epsilon", hep.Helicity.PLUS)
+epsilon = p.wavefunction("epsilon", hep.kinematics.Helicity.PLUS)
 components = epsilon.components
 assert epsilon.bar().bar() == epsilon
 ```

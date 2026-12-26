@@ -248,7 +248,7 @@ def _(ShowcaseInput):
         model: _gghh_hep.Model
         scalar_values: dict[_gghh_Expression, _gghh_Expression]
         process: _gghh_hep.Process
-        result: _gghh_hep.BuiltDiagramSet
+        result: _gghh_hep.diagram.FeynmanDiagramSet
 
         @property
         def diagrams(self):
@@ -267,16 +267,15 @@ def _(ShowcaseInput):
     def gghh_catalogue(*, progress="auto") -> GGHHCatalogue:
         model, values = gghh_standard_model()
         native_process = gghh_process(model)
-        result = native_process.amplitude(
+        result = native_process.generate_diagrams(
             loops=(1, 2), orders={"QED": 2},
-            restrict=_gghh_hep.Restrict().only_particles([6, 21, 25]),
-            topology=_gghh_hep.TopologyRules.amputated(
-                bridges=_gghh_hep.Bridges.one_pi_in_loops(), snails=_gghh_hep.Veto.massless(),
+            restrict=_gghh_hep.diagram.Restrict().only_particles([6, 21, 25]),
+            topology=_gghh_hep.diagram.TopologyRules.amputated(
+                bridges=_gghh_hep.diagram.Bridges.one_pi_in_loops(), snails=_gghh_hep.diagram.Veto.massless(),
             ),
-            symmetrize=_gghh_hep.Symmetrize(initial=True, final_state=True),
-        ).build(
+            symmetrize=_gghh_hep.diagram.Symmetrize(initial=True, final_state=True),
             filter_zero_color=True, projector=_gghh_E("1"),
-            run=_gghh_hep.Run(threads=1, progress=progress),
+            run=_gghh_hep.diagram.Run(threads=1, progress=progress),
         )
         if not result.report.completed:
             raise RuntimeError("Native diagram generation did not complete")
@@ -321,7 +320,7 @@ def _(ShowcaseInput):
         basis = raw.loop_momentum_basis
         P = _gghh_hep.Kinematics.external_momentum()
         polarizations = [_gghh_TensorName.vector(f"gghh::eps{i+1}") for i in range(2)]
-        states = [_gghh_hep.FourMomentum(energy, 0, 0, z).wavefunction("epsilon", _gghh_hep.Helicity.PLUS)
+        states = [_gghh_hep.FourMomentum(energy, 0, 0, z).wavefunction("epsilon", _gghh_hep.kinematics.Helicity.PLUS)
                   for z in (energy, -energy)]
         named = [(P(i), gghh_tensor(f"gghh_data::p{i}", physical[external[edge]]))
                  for i, edge in enumerate(basis.external_edges) if edge not in basis.dependent_externals]

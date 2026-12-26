@@ -1052,16 +1052,12 @@ def _(electron, model, photon, project_qed_diagram, vertices):
         ("vertex", [electron], [photon, electron], 1),
     ]:
         _generated = model.process(
-            _incoming, _outgoing, vertex_allow=vertices
+            _incoming, _outgoing
         ).generate_diagrams(
             loops=_loops,
             max_vertices=len(_incoming) + len(_outgoing) - 2 + 2 * _loops,
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
+            bridges=0,
+            only_vertices=vertices,
         )
         assert len(_generated.diagrams) == 1
         _diagram = _generated.diagrams[0]
@@ -1307,20 +1303,18 @@ def _(
         _options = {
             "loops": 0,
             "max_vertices": 1,
-            "maximum_bridges": None,
-            "self_energy": None,
-            "tadpoles": None,
-            "zero_snails": None,
-            "numerator_grouping": None,
-            "progress": None,
         }
         _generated = ct_model.process(
-            _incoming, _outgoing, vertex_allow=ct_vertices
-        ).generate_diagrams(coupling_orders={"QED": _qed_order, "CT": 1}, **_options)
+            _incoming, _outgoing
+        ).generate_diagrams(
+            orders={"QED": _qed_order, "CT": 1},
+            only_vertices=ct_vertices,
+            **_options,
+        )
         assert len(_generated.diagrams) == _count
         assert (
-            not ct_model.process(_incoming, _outgoing, vertex_allow=ct_vertices)
-            .generate_diagrams(coupling_orders={"CT": 0}, **_options)
+            not ct_model.process(_incoming, _outgoing)
+            .generate_diagrams(orders={"CT": 0}, only_vertices=ct_vertices, **_options)
             .diagrams
         )
         ct_diagrams[_kind] = _generated.diagrams
@@ -1618,16 +1612,12 @@ def _(
         ("vertex", [massless_electron], [massless_photon, massless_electron]),
     ]:
         _generated = massless_model.process(
-            _incoming, _outgoing, vertex_allow=massless_vertices
+            _incoming, _outgoing
         ).generate_diagrams(
             loops=1,
             max_vertices=len(_incoming) + len(_outgoing),
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
+            bridges=0,
+            only_vertices=massless_vertices,
         )
         assert len(_generated.diagrams) == 1
         _diagram = _generated.diagrams[0]

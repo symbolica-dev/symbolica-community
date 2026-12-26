@@ -4,6 +4,7 @@ from symbolica import E, Expression, get_citations
 from symbolica.community import graph, tensor
 from symbolica.community import hepkit as hep
 from symbolica.community.hepkit import ibp
+from symbolica.community.hepkit.diagram import AmplitudeRequest, FeynmanDiagramSet
 from symbolica.community.hepkit.vakint import (
     Vakint,
     VakintEvaluationMethod,
@@ -35,6 +36,16 @@ flat_ibp_rule: type[hep.IBPRule] = ibp.IBPRule
 subpackage_ibp_rule: type[ibp.IBPRule] = hep.IBPRule
 flat_ibp_solution: type[hep.IBPSolution] = ibp.IBPSolution
 subpackage_ibp_solution: type[ibp.IBPSolution] = hep.IBPSolution
+
+
+def generate_amplitude(process: hep.diagram.Process) -> hep.Amplitude:
+    request: AmplitudeRequest = process.amplitude_request(
+        loops=1, bridges=hep.diagram.Bridges.at_most(1)
+    )
+    diagrams: FeynmanDiagramSet = request.generate_diagrams(
+        run=hep.diagram.Run(threads=1, progress=None)
+    )
+    return diagrams.to_amplitude()
 
 
 def make_vakint(method: VakintEvaluationMethod) -> Vakint:

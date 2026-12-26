@@ -31,11 +31,11 @@ catalogue = current['gghh_catalogue'](progress=None)
 if sys.argv[2] == 'triangle':
     # Retain the explicit reducible-graph branch regression independently of
     # the complete notebook catalogue's default selection.
-    result = catalogue.process.amplitude(
-        loops=1, orders={'QED': 2}, restrict=hep.Restrict().only_particles([6, 21, 25]),
-        topology=hep.TopologyRules.amputated(snails=hep.Veto.massless()),
-        symmetrize=hep.Symmetrize(initial=True, final_state=True),
-    ).build(filter_zero_color=True, projector=E('1'), run=hep.Run(threads=1, progress=None))
+    result = catalogue.process.generate_diagrams(
+        loops=1, orders={'QED': 2}, restrict=hep.diagram.Restrict().only_particles([6, 21, 25]),
+        topology=hep.diagram.TopologyRules.amputated(snails=hep.diagram.Veto.massless()),
+        symmetrize=hep.diagram.Symmetrize(initial=True, final_state=True),
+        filter_zero_color=True, projector=E('1'), run=hep.diagram.Run(threads=1, progress=None))
     catalogue = replace(catalogue, result=result)
 
 def integrate(kernels):

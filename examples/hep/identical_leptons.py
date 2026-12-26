@@ -100,8 +100,8 @@ def _(Kinematics, S, hep, lepton_model, reaction):
         [P(i) for i in range(4)], [mass**2] * 4, [s, t, u]
     )
     lepton_generated = lepton_model.process(
-        names[:2], names[2:], vertex_allow=["V_98"]
-    ).generate_amplitude(max_vertices=2, progress=None)
+        names[:2], names[2:]
+    ).amplitude(loops=0, max_vertices=2, only_vertices=["V_98"])
     assert len(lepton_generated.diagrams) == 2
     lepton_generated
     return P, charge, kinematics, lepton_generated, mass, s, t, u

@@ -153,7 +153,7 @@ def test_partial_graph_views_refuse_without_losing_full_selection_support():
             (diagram, family, numerator, substitutions, spectators)
         ).to_expression()
     )
-    with pytest.raises(hep.DiagramError, match="excise"):
+    with pytest.raises(hep.diagram.DiagramError, match="excise"):
         vakint.integral_from_diagram(
             ~complete_view,
             family,
@@ -270,7 +270,7 @@ def test_integrated_momentum_assumptions_cannot_be_dropped_by_ingress():
     # that boundary ever accepts such a descriptor, the adapter must still
     # reject its modified physical denominators rather than drop the premise.
     with pytest.raises(
-        (hep.DiagramError, ValueError), match="on-shell assumptions|order/sign/masses"
+        (hep.diagram.DiagramError, ValueError), match="on-shell assumptions|order/sign/masses"
     ):
         physical = diagram.propagator_family(kinematics=constrained)
         replacements = [

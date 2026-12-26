@@ -36,7 +36,6 @@ def _():
     from symbolica.community.tensor import TensorExpression, as_tensor
     from symbolica.community.hepkit import (
         Model,
-        SnailFilterOptions,
         FeynmanDiagram,
         TensorReducer,
     )
@@ -48,7 +47,6 @@ def _():
         FeynmanDiagram,
         Model,
         S,
-        SnailFilterOptions,
         TensorExpression,
         TensorReducer,
         as_tensor,
@@ -406,11 +404,12 @@ def _(mo):
 
 
 @app.cell
-def _(SnailFilterOptions, g, model):
+def _(g, model):
     diagrams = model.process(
-        [g], [g], particle_veto=["c", "t", "s", "u", "d"]
+        [g], [g]
     ).generate_diagrams(
-        loops=1, coupling_orders={"QCD": 2, "QED": 0}, zero_snails=SnailFilterOptions()
+        exclude_particles=["c", "t", "s", "u", "d"],
+        loops=1, orders={"QCD": 2, "QED": 0}, snails="massless"
     )
     return (diagrams,)
 

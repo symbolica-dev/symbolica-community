@@ -16,7 +16,7 @@ def ladder_filter(outer_quark=False):
     target = Graph()
     for _ in range(8):
         target.add_node(0)
-    # Generator labels external legs by their signed, one-based global index.
+    # Use distinct markers for incoming and outgoing gluons.
     target.add_node(-1)
     target.add_node(2)
     for i in range(8):
@@ -25,16 +25,23 @@ def ladder_filter(outer_quark=False):
         target.add_edge(i, j, data=21)
     target = target.canonize()[0]
 
-    def accept(graph, completed):
-        # An incomplete branch can still grow into the requested ladder.
-        if completed < len(graph):
-            return True
+    def accept(view):
+        # The final selection sees only internal vertices. Add the two
+        # external gluons explicitly in the undirected comparison graph.
+        if view.n_vertices != 8 or len(view.edges()) != 11:
+            return False
+        graph = Graph()
+        for _ in range(view.n_vertices):
+            graph.add_node(0)
+        for u, v, field in view.edges():
+            graph.add_edge(u, v, data=abs(field.data.pdg_code))
+        for vertex in range(view.n_vertices):
+            for (state, _), field in view.legs(vertex):
+                leg = len(graph)
+                graph.add_node(-1 if state == "incoming" else 2)
+                graph.add_edge(vertex, leg, data=abs(field.data.pdg_code))
         if len(graph) != 10 or graph.num_edges() != 13:
             return False
-        # Ignore orientation only in the callback snapshot. The generator keeps
-        # the physical quark arrows and their signs in the returned diagram.
-        for edge in range(graph.num_edges()):
-            graph.set_directed(edge, False)
         return graph.canonize()[0] == target
 
     return accept

@@ -1251,16 +1251,12 @@ def _(ghost, gluon, interaction_rules, model, project_qcd_diagram, quark):
         ),
     ]:
         _generated = model.process(
-            _incoming, _outgoing, vertex_allow=_vertices
+            _incoming, _outgoing
         ).generate_diagrams(
             loops=_loops,
             max_vertices=len(_incoming) + len(_outgoing) - 2 + 2 * _loops,
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
+            bridges=0,
+            only_vertices=_vertices,
         )
         assert len(_generated.diagrams) == _count
         diagrams[_kind] = _generated.diagrams
@@ -1606,20 +1602,18 @@ def _(
         _options = {
             "loops": 0,
             "max_vertices": 1,
-            "maximum_bridges": None,
-            "self_energy": None,
-            "tadpoles": None,
-            "zero_snails": None,
-            "numerator_grouping": None,
-            "progress": None,
         }
         _generated = ct_model.process(
-            _incoming, _outgoing, vertex_allow=ct_vertices
-        ).generate_diagrams(coupling_orders={"QCD": _qcd_order, "CT": 1}, **_options)
+            _incoming, _outgoing
+        ).generate_diagrams(
+            orders={"QCD": _qcd_order, "CT": 1},
+            only_vertices=ct_vertices,
+            **_options,
+        )
         assert len(_generated.diagrams) == _count
         assert (
-            not ct_model.process(_incoming, _outgoing, vertex_allow=ct_vertices)
-            .generate_diagrams(coupling_orders={"CT": 0}, **_options)
+            not ct_model.process(_incoming, _outgoing)
+            .generate_diagrams(orders={"CT": 0}, only_vertices=ct_vertices, **_options)
             .diagrams
         )
         ct_diagrams[_kind] = _generated.diagrams

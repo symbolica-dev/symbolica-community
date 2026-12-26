@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from symbolica import E, Expression
-from symbolica.community.hepkit import Model, SnailFilterOptions
+from symbolica.community.hepkit import Model
 from symbolica.community.tensor import TensorExpression
 
 
@@ -29,14 +29,14 @@ def bubbles(request):
     model = Model.standard_model()
     prefactor = E(request.param)
     diagrams = model.process(
-        ["g"], ["g"], particle_veto=["c", "t", "s", "u", "d"]
+        ["g"], ["g"]
     ).generate_diagrams(
+        exclude_particles=["c", "t", "s", "u", "d"],
         loops=1,
-        coupling_orders={"QCD": 2, "QED": 0},
-        zero_snails=SnailFilterOptions(),
-        numerator_prefactor=prefactor,
+        orders={"QCD": 2, "QED": 0},
+        snails="massless",
+        prefactor=prefactor,
         threads=1,
-        progress=None,
     )
     diagrams = diagrams.diagrams
     by_particles = {

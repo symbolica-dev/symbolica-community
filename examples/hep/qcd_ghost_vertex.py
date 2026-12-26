@@ -393,17 +393,13 @@ def _(model, project_ghost_diagram):
         ):
             _diagrams = (
                 model.process(
-                    [_particle_name], _outgoing, vertex_allow=["V_35", "V_36"]
+                    [_particle_name], _outgoing
                 )
                 .generate_diagrams(
                     loops=_loops,
                     max_vertices=len(_outgoing) - 1 + 2 * _loops,
-                    maximum_bridges=0,
-                    self_energy=None,
-                    tadpoles=None,
-                    zero_snails=None,
-                    numerator_grouping=None,
-                    progress=None,
+                    bridges=0,
+                    only_vertices=["V_35", "V_36"],
                 )
                 .diagrams
             )

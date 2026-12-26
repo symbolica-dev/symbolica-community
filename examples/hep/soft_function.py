@@ -515,13 +515,8 @@ def _(
     channels, denominators, generated_channels = [], [], []
     for _outgoing in (["b", "b~"], ["b", "b~", "g"]):
         _result = model.process(
-            ["a"], _outgoing, vertex_allow=vertices
-        ).generate_diagrams(
-            max_vertices=len(_outgoing) - 1,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            ["a"], _outgoing
+        ).generate_diagrams(loops=0, max_vertices=len(_outgoing) - 1, only_vertices=vertices)
         assert len(_result.diagrams) == len(_outgoing) - 1
         generated_channels.append(_result)
         for _diagram in _result.diagrams:

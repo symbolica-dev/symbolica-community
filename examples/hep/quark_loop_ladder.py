@@ -83,16 +83,12 @@ def _(mo):
 def _(S, hep, ladder_filter):
     model = hep.Model.standard_model()
     D = S("quark_loop_ladder::D")
-    generated = model.process(["g"], ["g"], vertex_allow=["V_76"]).generate_diagrams(
+    generated = model.process(["g"], ["g"]).generate_diagrams(
         loops=4,
         max_vertices=8,
-        allow_self_loops=False,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
-        filter=ladder_filter(outer_quark=True),
+        self_loops=False,
+        select=ladder_filter(outer_quark=True),
+        only_vertices=["V_76"],
     )
     assert len(generated.diagrams) == 1
     diagram = generated.diagrams[0]

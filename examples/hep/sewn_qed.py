@@ -312,14 +312,8 @@ def _(
         )
         _kin = Kinematics.mandelstam([P(0), P(1), k1, k2], _masses, [s, t, u])
         _result = model.process(
-            _incoming, _outgoing, vertex_allow=vertices
-        ).generate_cross_section(
-            loops=1,
-            max_vertices=4,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            _incoming, _outgoing
+        ).cross_section(loops=1, max_vertices=4, only_vertices=vertices)
         assert len(_result.diagrams) == (4 if _compton else 1)
         sewn_results.update(
             evaluate_sewn_channel(

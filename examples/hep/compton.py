@@ -47,7 +47,7 @@ def _(mo):
     ## 1. Generate the coherent amplitude
 
     Select the electron–photon vertex and let the process construct both exchange
-    diagrams. `generate_amplitude()` retains their relative signs and weights.
+    diagrams. `amplitude()` retains their relative signs and weights.
     """)
     return
 
@@ -55,8 +55,8 @@ def _(mo):
 @app.cell
 def _(hep):
     qed_model = hep.Model.standard_model()
-    process = qed_model.process(["e-", "a"], ["e-", "a"], vertex_allow=["V_98"])
-    amplitude = process.generate_amplitude(max_vertices=2, progress=None)
+    process = qed_model.process(["e-", "a"], ["e-", "a"])
+    amplitude = process.amplitude(loops=0, max_vertices=2, only_vertices=["V_98"])
     assert len(amplitude.diagrams) == 2
     amplitude
     return amplitude, qed_model

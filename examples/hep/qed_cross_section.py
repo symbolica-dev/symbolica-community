@@ -98,15 +98,9 @@ def _(mo):
 def _(Model):
     qed_model = Model.standard_model()
     _process = qed_model.process(
-        ["e-", "e+"], ["mu-", "mu+"], vertex_allow=["V_98", "V_99"]
+        ["e-", "e+"], ["mu-", "mu+"]
     )
-    _result = _process.generate_cross_section(
-        loops=1,
-        max_vertices=4,
-        maximum_bridges=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+    _result = _process.cross_section(loops=1, max_vertices=4, only_vertices=["V_98", "V_99"])
     assert len(_result.diagrams) == 1
     qed_diagram = _result.diagrams[0]
     annihilation_cut = qed_diagram.cuts[0]

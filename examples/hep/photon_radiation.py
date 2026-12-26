@@ -95,13 +95,8 @@ def _(
             ]
         ]
         generated = model.process(
-            ["a"], outgoing, vertex_allow=allowed
-        ).generate_diagrams(
-            max_vertices=len(outgoing) - 1,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            ["a"], outgoing
+        ).generate_diagrams(loops=0, max_vertices=len(outgoing) - 1, only_vertices=allowed)
         assert len(generated.diagrams) == len(outgoing) - 1
         ports = S("i0", "i1", "i2", "i3")
         # Give the conjugate amplitude distinct external labels; scope only its dummies.

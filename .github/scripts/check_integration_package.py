@@ -105,25 +105,15 @@ def owner(package):
         return package["source"]
     manifest = Path(package["manifest_path"]).resolve()
     assert manifest.parent.parent.name == "crates", (package["name"], manifest)
-    checkout = manifest.parent.parent.parent
-    if package["name"] == "spenso" and checkout.name == "gammaloop":
-        # Compare the patched crate's original revision with every other FeynKit crate.
-        stamp = staged_source(checkout, "gammaloop")
-        return f'git+{stamp["git"]}?branch=main#{stamp["rev"]}'
-    return str(checkout)
+    return str(manifest.parent.parent.parent)
 
 
-def staged_source(checkout, name):
+def check_staged_source(checkout, name, declared):
     base = Path(__file__).resolve().parents[2]
     assert Path(checkout) == base / "dist" / name, (name, checkout)
     stamp = json.loads((Path(checkout) / ".community-source.json").read_text())
     patch = base / "scripts/wasm_compat" / f"{name}.patch"
     assert stamp["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
-    return stamp
-
-
-def check_staged_source(checkout, name, declared):
-    stamp = staged_source(checkout, name)
     assert declared.split("?")[0] == "git+" + stamp["git"], (name, declared, stamp)
     if name == "rustred":
         assert stamp["rev"] == "898609a594170857f23052eca4d3afb7025e147f"
@@ -261,6 +251,13 @@ def check_wheel(wheel):
         guide = "symbolica/SKILLS.md"
         assert guide in names, f"{wheel} is missing {guide}"
         assert archive.read(guide) == (Path("python") / guide).read_bytes(), f"{wheel} has a stale {guide}"
+        for domain in (
+            "__init__", "model", "ufo", "diagram", "amplitude", "kinematics",
+            "observables", "energy", "integrals", "tensor",
+        ):
+            stub = f"symbolica/community/hepkit/{domain}.pyi"
+            assert archive.read(stub) == (Path("python") / stub).read_bytes(), stub
+        assert "symbolica/community/graph/_linnet.pyi" in names
         base = "symbolica/community/hepkit/integration/"
         assert {base + "__init__.py", base + "__init__.pyi", "symbolica/py.typed"} <= names
         source = archive.read(base + "__init__.pyi").decode()

@@ -164,13 +164,12 @@ def _(a, b, bis, dimension, index, mink, model, mu, sp, wave):
     operators, diagrams = [], []
     for _loops in (0, 1):
         _generated = model.process(
-            ["e-"], ["a", "e-"], vertex_allow=["V_98"]
+            ["e-"], ["a", "e-"]
         ).generate_diagrams(
             loops=_loops,
             max_vertices=1 + 2 * _loops,
-            maximum_bridges=0,
-            numerator_grouping=None,
-            progress=None,
+            bridges=0,
+            only_vertices=["V_98"],
         )
         assert len(_generated.diagrams) == 1
         _diagram = _generated.diagrams[0]

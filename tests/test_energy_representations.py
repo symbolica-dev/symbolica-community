@@ -9,13 +9,13 @@ def test_cff_and_ltd_agree_for_triangle():
     diagram = (
         hep.Model.phi3()
         .process(["phi"], ["phi", "phi"])
-        .generate_diagrams(loops=1, max_vertices=3, maximum_bridges=0, progress=None)
+        .generate_diagrams(loops=1, max_vertices=3, bridges=0)
         .diagrams[0]
     )
     cff = diagram.integrate_energy(method="cff")
     ltd = diagram.integrate_energy(method="ltd")
-    assert isinstance(cff, hep.CffRepresentation)
-    assert isinstance(ltd, hep.LtdRepresentation)
+    assert isinstance(cff, hep.energy.CffRepresentation)
+    assert isinstance(ltd, hep.energy.LtdRepresentation)
     assert len(cff) > 0 and len(ltd) == 3
     q, cind, p0, p1 = S(
         "gammalooprs::Q", "spenso::cind", "energy_test::p0", "energy_test::p1"
@@ -32,7 +32,7 @@ def test_cff_and_ltd_agree_for_triangle():
     polynomial = diagram.integrate_energy(
         method="cff", numerator=edge.energy_expression() ** 2
     )
-    assert isinstance(polynomial, hep.CffRepresentation)
+    assert isinstance(polynomial, hep.energy.CffRepresentation)
     assert not polynomial.to_expression().is_zero()
     with pytest.raises(ValueError, match="cff.*ltd"):
         diagram.integrate_energy(method="unknown")

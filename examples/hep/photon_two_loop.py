@@ -564,15 +564,11 @@ def _(mo):
 
 @app.cell
 def _(model):
-    result = model.process(["a"], ["a"], vertex_allow=["V_98"]).generate_diagrams(
+    result = model.process(["a"], ["a"]).generate_diagrams(
         loops=2,
         max_vertices=4,
-        maximum_bridges=0,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
+        bridges=0,
+        only_vertices=["V_98"],
     )
     assert len(result.diagrams) == 3
     return (result,)
@@ -758,17 +754,8 @@ def _(S, index, mass, model, one, sp, wave, zero):
     # Physical electron mass is zero, so its mass counterterm contributes nothing.
     # These explicit local insertions are not automatic CT/forest generation.
     one_loop_generated = model.process(
-        ["a"], ["a"], vertex_allow=["V_98"]
-    ).generate_diagrams(
-        loops=1,
-        max_vertices=2,
-        maximum_bridges=0,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
-    )
+        ["a"], ["a"]
+    ).generate_diagrams(loops=1, max_vertices=2, bridges=0, only_vertices=["V_98"])
     assert len(one_loop_generated.diagrams) == 1
     one_loop_diagram = one_loop_generated.diagrams[0]
     factor = (

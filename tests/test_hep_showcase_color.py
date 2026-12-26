@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from symbolica import E, S, Expression
-from symbolica.community.hepkit import Model, SnailFilterOptions
+from symbolica.community.hepkit import Model
 from symbolica.community.tensor import TensorExpression
 from symbolica.community import tensor as sp
 
@@ -31,11 +31,12 @@ def notebook():
         definitions.update(values)
     model = Model.standard_model()
     diagrams = model.process(
-        ["g"], ["g"], particle_veto=["c", "t", "s", "u", "d"]
+        ["g"], ["g"]
     ).generate_diagrams(
+        exclude_particles=["c", "t", "s", "u", "d"],
         loops=1,
-        coupling_orders={"QCD": 2, "QED": 0},
-        zero_snails=SnailFilterOptions(),
+        orders={"QCD": 2, "QED": 0},
+        snails="massless",
     )
     return SimpleNamespace(**definitions, model=model, diagrams=diagrams.diagrams)
 
@@ -287,8 +288,7 @@ def test_routing_exposes_local_cancellations_before_contraction(notebook, loops)
     n = notebook
     diagrams = n.model.process(["g"], ["g"]).generate_diagrams(
         loops=loops,
-        coupling_orders={"QCD": 2 * loops, "QED": 0},
-        progress=None,
+        orders={"QCD": 2 * loops, "QED": 0},
     )
     diagram = next(
         d for d in diagrams if all(e.particle_name == "g" for e in d.internal_edges)

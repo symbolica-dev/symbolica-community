@@ -176,12 +176,7 @@ def test_uv_rejects_unsupported_topology(notebook):
     model = Model(Path(__file__).parents[1] / "examples/hep/scalar_phi3.json")
     triangle = (
         model.process(["scalar_0"], ["scalar_0", "scalar_0"])
-        .generate_diagrams(
-            loops=1,
-            max_vertices=3,
-            allow_self_loops=False,
-            progress=None,
-        )
+        .generate_diagrams(loops=1, max_vertices=3, self_loops=False)
         .diagrams[0]
     )
     with pytest.raises(ValueError, match="two-propagator bubbles"):
@@ -227,11 +222,11 @@ def test_denominators_come_from_model_propagators(notebook):
             item["denominator"] += "-hep_uv_test::extra_mass^2"
     model = Model.from_json(json.dumps(source))
     diagrams = (
-        model.process(["g"], ["g"], particle_veto=["c", "t", "s", "u", "d", "b", "ghG"])
+        model.process(["g"], ["g"])
         .generate_diagrams(
             loops=1,
-            coupling_orders={"QCD": 2, "QED": 0},
-            progress=None,
+            orders={"QCD": 2, "QED": 0},
+            exclude_particles=["c", "t", "s", "u", "d", "b", "ghG"],
         )
         .diagrams
     )

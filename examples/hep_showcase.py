@@ -414,8 +414,12 @@ def _(mo):
 def _(g, model):
     loops = 1
     diagrams = model.process(
-        [g], [g], particle_veto=["c", "t", "s", "u", "d"]
-    ).generate_diagrams(loops=loops, coupling_orders={"QCD": 2 * loops, "QED": 0})
+        [g], [g]
+    ).generate_diagrams(
+        loops=loops,
+        orders={"QCD": 2 * loops, "QED": 0},
+        exclude_particles=["c", "t", "s", "u", "d"],
+    )
     return diagrams, loops
 
 

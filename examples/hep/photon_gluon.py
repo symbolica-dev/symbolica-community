@@ -105,13 +105,8 @@ def _(
             ]
         ]
         generated = model.process(
-            names[:2], names[2:], vertex_allow=allowed
-        ).generate_diagrams(
-            max_vertices=2,
-            maximum_bridges=None,
-            numerator_grouping=None,
-            progress=None,
-        )
+            names[:2], names[2:]
+        ).generate_diagrams(loops=0, max_vertices=2, only_vertices=allowed)
         assert len(generated.diagrams) == 2
         ports = S(
             "i0",

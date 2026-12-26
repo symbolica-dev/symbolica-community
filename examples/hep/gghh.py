@@ -148,10 +148,10 @@ def _(E, hep, model):
                 if sorted(model.particle(p).pdg_code for p in v.particles)
                 in ([-6, 6, 21], [-6, 6, 25])]  # ttg and ttH
     process = model.process([21, 21], [25, 25])
-    diagrams = process.amplitude(
-        loops=2, restrict=hep.Restrict().only_vertices(vertices),
-        topology=hep.TopologyRules.amputated(max_vertices=6, bridges=hep.Bridges.one_pi_in_loops()),
-    ).build(run=hep.Run(threads=1), projector=E("1")).diagrams
+    diagrams = process.generate_diagrams(
+        loops=2, restrict=hep.diagram.Restrict().only_vertices(vertices),
+        topology=hep.diagram.TopologyRules.amputated(max_vertices=6, bridges=hep.diagram.Bridges.one_pi_in_loops()),
+        run=hep.diagram.Run(threads=1), projector=E("1")).diagrams
     return (diagrams,)
 
 
@@ -192,7 +192,7 @@ def _(
     basis = raw_diagram.loop_momentum_basis
     external = {e.id: e.external_index for e in raw_diagram.external_edges}
     pol = [TensorName.vector(f"gghh::eps{i+1}") for i in range(2)]
-    states = [hep.FourMomentum(sqrt_s/2, 0, 0, z).wavefunction("epsilon", hep.Helicity.PLUS)
+    states = [hep.FourMomentum(sqrt_s/2, 0, 0, z).wavefunction("epsilon", hep.kinematics.Helicity.PLUS)
               for z in (sqrt_s/2, -sqrt_s/2)]
     vectors = [(P(i), physical[external[e]]) for i, e in enumerate(basis.external_edges)
                if e not in basis.dependent_externals]

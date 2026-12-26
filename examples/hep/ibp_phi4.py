@@ -321,12 +321,7 @@ def _(Model):
     generated = model.process([particle], [particle]).generate_diagrams(
         loops=2,
         max_vertices=2,
-        maximum_bridges=0,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
+        bridges=0,
     )
     assert len(generated.diagrams) == 2
     return generated, model, particle
@@ -880,13 +875,8 @@ def _(ct_model, particle, project_counterterm_diagram, zero):
         _result = ct_model.process([particle.name], [particle.name]).generate_diagrams(
             loops=_loops,
             max_vertices=2 if _loops else 1,
-            coupling_orders={"CT": _ct_order},
-            maximum_bridges=0,
-            self_energy=None,
-            tadpoles=None,
-            zero_snails=None,
-            numerator_grouping=None,
-            progress=None,
+            orders={"CT": _ct_order},
+            bridges=0,
         )
         assert len(_result.diagrams) == (3 if _loops else 2)
         ct_diagrams[_loops] = _result.diagrams

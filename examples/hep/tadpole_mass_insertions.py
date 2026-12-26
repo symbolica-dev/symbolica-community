@@ -146,8 +146,8 @@ def _(mo):
 @app.cell
 def _(E, Symbol, higgs, left, metric, model, right, top, vertices, y):
     _tree_result = model.process(
-        [higgs], [top, top.antiparticle], vertex_allow=vertices
-    ).generate_diagrams(max_vertices=1, numerator_grouping=None, progress=None)
+        [higgs], [top, top.antiparticle]
+    ).generate_diagrams(loops=0, max_vertices=1, only_vertices=vertices)
     assert len(_tree_result.diagrams) == 1
     yukawa_tree = _tree_result.diagrams[0]
     tree_coupling = (
@@ -173,17 +173,12 @@ def _(mo):
 
 @app.cell
 def _(E, higgs, model, vertices):
-    _generated = model.process([higgs], [], vertex_allow=vertices).generate_diagrams(
+    _generated = model.process([higgs], []).generate_diagrams(
         loops=1,
         max_vertices=1,
-        allow_self_loops=True,
-        allow_zero_flow_edges=True,
-        maximum_bridges=None,
-        tadpoles=None,
-        zero_snails=None,
-        self_energy=None,
-        numerator_grouping=None,
-        progress=None,
+        self_loops=True,
+        zero_flow_edges=True,
+        only_vertices=vertices,
     )
     assert len(_generated.diagrams) == 1
     diagram = _generated.diagrams[0]

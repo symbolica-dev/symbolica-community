@@ -120,18 +120,13 @@ def _(S, hep, model, photons, sp):
         sp.Representation.mink,
     )
     generated = model.process(
-        [photon], [photon] * (count - 1), vertex_allow=vertices
+        [photon], [photon] * (count - 1)
     ).generate_diagrams(
         loops=1,
         max_vertices=count,
-        allow_self_loops=True,
-        allow_zero_flow_edges=True,
-        maximum_bridges=None,
-        self_energy=None,
-        tadpoles=None,
-        zero_snails=None,
-        numerator_grouping=None,
-        progress=None,
+        self_loops=True,
+        zero_flow_edges=True,
+        only_vertices=vertices,
     )
     assert len(generated.diagrams) == {1: 1, 3: 2, 5: 24}[count]
     return D, K, P, count, generated
