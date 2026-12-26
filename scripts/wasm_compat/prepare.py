@@ -45,11 +45,7 @@ def stage(name, dep, paths):
     return output
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fastsecdec-tests", action="store_true",
-                        help="Stage the patched Pyodide test runner separately from Cargo")
-    args = parser.parse_args()
+def main(*, fastsecdec_tests=False):
     DIST.mkdir(exist_ok=True)
     # Vakint keeps its independent revision while its companion crates use
     # GammaLoop main. All other Rust dependencies resolve directly in Cargo.
@@ -70,9 +66,13 @@ def main():
     resolved = [Path(p["manifest_path"]) for p in metadata["packages"] if p["name"] == "vakint"]
     if resolved != [checkout / "crates/vakint/Cargo.toml"]:
         raise SystemExit(f"Expected one staged vakint, found {resolved}")
-    if args.fastsecdec_tests:
+    if fastsecdec_tests:
         stage("fastsecdec", DEPS["fastsecdec-python"], ["bindings/python", "examples/hepkit"])
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fastsecdec-tests", action="store_true",
+                        help="Stage the patched Pyodide test runner separately from Cargo")
+    args = parser.parse_args()
+    main(fastsecdec_tests=args.fastsecdec_tests)
